@@ -31,10 +31,12 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
-          distribution: temurin
+          distribution: jetbrains
           java-version: "21"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Configure Gradle cache
         uses: gradle/actions/setup-gradle@v4
@@ -96,7 +98,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
+          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
 
       - name: Verify fixed signing certificate on Debug and Release APKs
         if: steps.signing.outputs.available == 'true'
@@ -200,5 +202,6 @@ jobs:
             ASGARD/build/reports/tests/**
             ASGARD/build/reports/androidTests/connected/debug/**
             ASGARD/build/outputs/androidTest-results/connected/**
+            ${{ runner.temp }}/gradle-build.log
           if-no-files-found: warn
           retention-days: 3
