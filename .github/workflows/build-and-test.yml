@@ -86,13 +86,11 @@ jobs:
           test -s "$BUILD_FILE"
           VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' "$BUILD_FILE" | head -n 1)"
           VERSION_CODE="$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' "$BUILD_FILE" | head -n 1)"
-          APPLICATION_ID="$(sed -nE 's/^[[:space:]]*applicationId = "([^"]+)".*/\1/p' "$BUILD_FILE" | head -n 1)"
-          test -n "$VERSION_NAME" && test -n "$VERSION_CODE" && test -n "$APPLICATION_ID"
+          test -n "$VERSION_NAME" && test -n "$VERSION_CODE"
           {
             echo "source_sha=$ACTUAL_SHA"
             echo "version_name=$VERSION_NAME"
             echo "version_code=$VERSION_CODE"
-            echo "application_id=$APPLICATION_ID"
           } >> "$GITHUB_OUTPUT"
 
       - name: Set up JetBrains JDK 21
@@ -219,7 +217,6 @@ jobs:
         env:
           VERSION_NAME: ${{ steps.app-version.outputs.version_name }}
           VERSION_CODE: ${{ steps.app-version.outputs.version_code }}
-          APPLICATION_ID: ${{ steps.app-version.outputs.application_id }}
           SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
           SIGNING_AVAILABLE: ${{ steps.signing.outputs.available }}
           SIGNING_VERIFICATION: ${{ steps.verify-signing.outcome }}
@@ -230,7 +227,6 @@ jobs:
             echo "source_sha=${SOURCE_SHA:-unresolved}"
             echo "version_name=${VERSION_NAME:-unknown}"
             echo "version_code=${VERSION_CODE:-unknown}"
-            echo "application_id=${APPLICATION_ID:-unknown}"
             echo "workflow_run_id=$GITHUB_RUN_ID"
             echo "workflow_run_attempt=$GITHUB_RUN_ATTEMPT"
             echo "workflow_run_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
