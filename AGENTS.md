@@ -1,27 +1,22 @@
-# Forge Repository Agent Rules
+# Public Runner Host Rules
 
-This is the **only active source-code repository** for Asitdo. The active code branch is `main`. Do not make product-code edits in the private engineering archive or maintain a second active source tree there.
-
-## Before every task
-1. Inspect this file, the current branch, live `main` HEAD, recent commits and current Actions runs.
-2. The owner maintains a separate private engineering archive containing product requirements, version scopes, handoffs, audits, historical decisions and acceptance records. The owner may privately provide its URL and internal entry details. Use only the exact details supplied by the owner; never guess or search for hidden paths.
-3. Before product-behavior changes, read the owner's latest private status, handoff and version scope. If those private details are not available in the task, ask the owner to provide them before making scope decisions.
-4. Treat public `main` as the source-of-truth for code even when an older private branch contains a familiar copy. Historical private code is reference material only.
+This repository is a public GitHub Actions runner host and a separate fictional mythology landing page. It is not a product source repository.
 
 ## Repository boundaries
-- Commit Android, Kotlin, Compose, Gradle, tests, public workflows and source-facing build fixes here.
-- The private archive is for product specs, plans, handoffs, audits, engineering notes and acceptance evidence. Do not copy those documents into this public repository.
-- Never commit API keys, access tokens, signing material, keystores, passwords, `local.properties`, private screenshots, personal context or private build outputs.
-- Keep stable signing material in GitHub Actions Secrets only. Never print secret values and never ask the owner to paste them into chat.
-- Do not run untrusted fork code in workflows that can access signing Secrets. This repository's current build workflow is limited to the trusted `main` push and manual dispatch.
-- Do not introduce automatic bidirectional synchronization with the private archive.
-- Do not rename branches, rewrite history, or alter repository visibility unless the owner explicitly asks.
+- Keep product source code, product documentation, specifications, engineering notes, private screenshots and handoffs in the owner's private repository.
+- The Android source is checked out only inside a trusted workflow job at an exact commit SHA. Never commit it here, upload it as a source archive, or cache it as a source tree.
+- Keep the bilingual landing pages mythology-only. Do not add product names, private repository URLs, user context, internal project details or product branding to the pages.
+- Keep only generic workflow configuration, required public licenses/attribution and the existing landing-page content in the current tree.
 
-## Engineering and release discipline
-- Preserve `applicationId=com.hostheges.asitdo`, stable signing identity, API-key ciphertext/Keystore compatibility and existing local conversation data.
-- Keep version scope and acceptance criteria from the owner-provided private archive.
-- Separate source SHA, docs/workflow commits, workflow run IDs, test reports, APK artifacts, signing verification, device checks and owner acceptance.
-- A runner-allocation success is not a build success. A build success is not a release acceptance.
-- If signing Secrets are unavailable, artifacts are diagnostic-only and must not be described as update-compatible or used to overwrite an installed Asitdo app.
-- Give the owner the exact successful Actions run URL, actual artifact name, source SHA, app version/versionCode, signing state and artifact expiry. Do not invent direct APK URLs.
-- Do not create a GitHub Release until required automation, fixed-signature verification and owner device acceptance are complete.
+## Workflow safety
+- Allow only trusted `repository_dispatch` and owner `workflow_dispatch` triggers for private-source builds. Do not add `pull_request`, `pull_request_target`, untrusted push builds or fork execution.
+- Use read-only public `GITHUB_TOKEN` permissions. Private-source checkout and signing material must use explicitly configured Actions secrets.
+- Never print tokens, passwords, keystore values or private source contents. Do not place secrets or private documents in artifacts.
+- Artifacts from this public repository are public deliverables. Upload only the necessary APK, build provenance and minimal test evidence; retain them for three days.
+- Use only standard `ubuntu-latest` hosted runners. Do not use larger or GPU runners.
+- Never claim an APK is update-compatible unless the existing fixed signing certificate is verified on both Debug and Release outputs.
+
+## Delivery
+- Pin every build to an exact source commit SHA and verify the checked-out SHA before Gradle runs.
+- Preserve the exact Actions run URL, artifact name, source SHA, signing result and expiry in the private engineering record.
+- A successful workflow is not product acceptance. Device validation and explicit owner acceptance remain separate.
