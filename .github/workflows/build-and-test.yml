@@ -161,6 +161,7 @@ jobs:
           }
 
       - name: Verify fixed signing certificate on Debug and Release APKs
+        id: verify-signing
         if: steps.signing.outputs.available == 'true'
         shell: bash
         env:
@@ -183,6 +184,22 @@ jobs:
             echo "Fixed signing certificate verified."
           done
 
+      - name: Enable KVM or configure Android Emulator TCG fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo "KVM is available to the runner; the emulator action can use hardware acceleration."
+          else
+            echo "KVM is unavailable to this standard runner. Enable the Android Emulator 37+ TCG software fallback."
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+          fi
       - name: Run Android API 35 instrumentation tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -191,7 +208,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disk-size: 6G
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 900
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: cd source && ./gradlew --no-daemon :app:connectedDebugAndroidTest
@@ -205,6 +222,7 @@ jobs:
           APPLICATION_ID: ${{ steps.app-version.outputs.application_id }}
           SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
           SIGNING_AVAILABLE: ${{ steps.signing.outputs.available }}
+          SIGNING_VERIFICATION: ${{ steps.verify-signing.outcome }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/private-source-delivery"
@@ -216,8 +234,10 @@ jobs:
             echo "workflow_run_id=$GITHUB_RUN_ID"
             echo "workflow_run_attempt=$GITHUB_RUN_ATTEMPT"
             echo "workflow_run_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            if [ "${SIGNING_AVAILABLE:-false}" = "true" ]; then
-              echo "stable_signing=certificate-verification-step-required"
+            if [ "${SIGNING_AVAILABLE:-false}" = "true" ] && [ "${SIGNING_VERIFICATION:-}" = "success" ]; then
+              echo "stable_signing=VERIFIED_FIXED_CERTIFICATE"
+            elif [ "${SIGNING_AVAILABLE:-false}" = "true" ]; then
+              echo "stable_signing=NOT_VERIFIED"
             else
               echo "stable_signing=NOT_CONFIGURED_DIAGNOSTIC_ONLY"
             fi
@@ -228,6 +248,7 @@ jobs:
         shell: bash
         env:
           SIGNING_AVAILABLE: ${{ steps.signing.outputs.available }}
+          SIGNING_VERIFICATION: ${{ steps.verify-signing.outcome }}
           VERSION_NAME: ${{ steps.app-version.outputs.version_name }}
           SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
         run: |
@@ -235,8 +256,10 @@ jobs:
             echo "## Private-source build result"
             echo "Source SHA: \`${SOURCE_SHA:-unresolved}\`"
             echo "App version: \`${VERSION_NAME:-unknown}\`"
-            if [ "${SIGNING_AVAILABLE:-false}" = "true" ]; then
-              echo "Stable signing material was configured; certificate verification must also pass."
+            if [ "${SIGNING_AVAILABLE:-false}" = "true" ] && [ "${SIGNING_VERIFICATION:-}" = "success" ]; then
+              echo "Stable signing certificate was verified on both APKs."
+            elif [ "${SIGNING_AVAILABLE:-false}" = "true" ]; then
+              echo "Diagnostic-only: stable certificate verification did not pass."
             else
               echo "Diagnostic-only: fixed-signing Secrets are not configured."
             fi
@@ -246,7 +269,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Build-${{ steps.source.outputs.source_sha }}-${{ steps.signing.outputs.available == 'true' && 'signed-check-required' || 'diagnostic-only' }}
+          name: Build-${{ steps.source.outputs.source_sha }}-${{ steps.signing.outputs.available == 'true' && steps.verify-signing.outcome == 'success' && 'signed' || 'diagnostic-only' }}
           path: |
             source/ASGARD/build/outputs/apk/**/*.apk
             ${{ runner.temp }}/private-source-delivery/build-provenance.txt
