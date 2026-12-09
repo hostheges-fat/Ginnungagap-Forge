@@ -1,0 +1,26 @@
+name: Forge Runner Probe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner:
+    name: Verify standard public runner allocation
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Report runner allocation
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "PUBLIC_RUNNER_ALLOCATED=true"
+          echo "RUNNER_NAME=${RUNNER_NAME:-unknown}"
+          echo "RUNNER_OS=${RUNNER_OS:-unknown}"
+          echo "RUNNER_ARCH=${RUNNER_ARCH:-unknown}"
+          echo "GITHUB_REF=${GITHUB_REF}"
+          uname -a

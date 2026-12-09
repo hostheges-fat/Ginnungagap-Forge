@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Asitdo</string>
+
+    <!-- 导航栏 -->
+    <string name="nav_chat">聊天</string>
+    <string name="nav_models">模型</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- 聊天界面 -->
+    <string name="chat_input_placeholder">输入消息…</string>
+    <string name="chat_add_file">添加文件</string>
+    <string name="chat_add_attachment">添加附件</string>
+    <string name="chat_attach_file">文件</string>
+    <string name="chat_attach_image">图像</string>
+    <string name="chat_photo_permission_required">需要照片访问权限才能选择图片</string>
+    <string name="chat_return_to_latest">回到最新</string>
+    <string name="chat_send">发送</string>
+    <string name="chat_stop">停止生成</string>
+    <string name="chat_generation_stopped">已停止</string>
+    <string name="chat_remove_file">移除文件</string>
+    <string name="chat_file_read_error">无法读取该文件或文件类型不支持</string>
+    <string name="chat_retry">重试</string>
+    <string name="chat_empty_greeting">欢迎回来，随时开始吧</string>
+    <string name="chat_empty_config_title">尚未配置模型</string>
+    <string name="chat_empty_config_desc">请先添加一个 LLM API 实例以开始聊天</string>
+    <string name="chat_empty_config_button">前往模型管理</string>
+
+    <!-- 模型设置界面 -->
+    <string name="model_settings_title">模型实例管理</string>
+    <string name="model_settings_add">添加新实例</string>
+    <string name="model_settings_empty_title">还没有模型实例</string>
+    <string name="model_settings_empty">点击右下角的「+」按钮添加第一个模型</string>
+
+    <string name="mcp_settings_empty_title">还没有 MCP 服务器</string>
+    <string name="mcp_settings_empty">点击右下角的「+」按钮添加第一个服务器</string>
+
+    <!-- 模型编辑界面 -->
+    <string name="model_edit_title_add">添加新模型</string>
+    <string name="model_edit_title_edit">配置实例</string>
+    <string name="model_edit_save_add">保存并启用</string>
+    <string name="model_edit_save_edit">保存修改</string>
+    <string name="model_edit_back">返回</string>
+
+    <string name="model_edit_section_basic">基本信息</string>
+    <string name="model_edit_display_name">显示名称</string>
+    <string name="model_edit_display_name_hint">例如：Qwen-Max-专业版</string>
+    <string name="model_edit_provider">接口提供商</string>
+
+    <string name="model_edit_section_api">API 配置</string>
+    <string name="model_edit_model_id">模型标识 (Model ID)</string>
+    <string name="model_edit_model_id_hint">例如：gpt-4o</string>
+    <string name="model_edit_api_key">API 密钥 (API Key)</string>
+    <string name="api_key_unavailable_warning">已保存的 API 密钥无法解锁。保存其他设置时会保留原密文；只有需要更换密钥时才重新输入。</string>
+    <string name="settings_save_failed_warning">设置未能完整保存。原有密钥不会因本次失败而被清空；请检查设备安全存储后重试。</string>
+    <string name="model_edit_custom_url">接口地址 (Base URL)</string>
+    <string name="model_edit_custom_url_hint">https://api.example.com/v1</string>
+
+    <string name="model_edit_section_advanced">进阶偏好</string>
+    <string name="model_edit_system_prompt">系统提示词 (System Prompt)</string>
+    <string name="model_edit_system_prompt_hint">定义 AI 的身份和行为…</string>
+    <string name="model_edit_streaming">流式传输 (Streaming)</string>
+    <string name="model_edit_streaming_desc">开启后可实时查看打字机效果</string>
+    <string name="model_edit_allow_image_upload">允许上传图片</string>
+    <string name="model_edit_allow_image_upload_desc">模型支持时可选择图片文件</string>
+    <string name="model_edit_image_warning_message">一些大模型提供商可能不会对一些模型提供图像支持，请谨慎选择</string>
+    <string name="model_edit_image_warning_confirm">继续</string>
+    <string name="model_edit_image_warning_cancel">取消</string>
+
+    <string name="model_edit_thinking">启用思考 (Thinking)</string>
+    <string name="model_edit_thinking_deepseek">DeepSeek V4 深度思考</string>
+    <string name="model_edit_claude_removed">Claude 原生协议已移除，请删除该模型或改用自定义 OpenAI 兼容端点。</string>
+    <string name="model_edit_thinking_claude">Claude 扩展思考（自适应/预算模式）</string>
+    <string name="model_edit_thinking_gemini">Gemini 深度思考</string>
+    <string name="model_edit_thinking_openai">OpenAI o-series / GPT-5 推理</string>
+    <string name="model_edit_thinking_effort">思考强度</string>
+
+    <string name="model_edit_effort_none">关闭 (None)</string>
+    <string name="model_edit_effort_minimal">极低 (Minimal)</string>
+    <string name="model_edit_effort_low">低</string>
+    <string name="model_edit_effort_medium">中</string>
+    <string name="model_edit_effort_high">高</string>
+    <string name="model_edit_effort_max">最大</string>
+    <string name="model_edit_effort_xhigh">极高 (X-High)</string>
+
+    <!-- 设置界面 -->
+    <string name="settings_title">应用设置</string>
+    <string name="settings_warning_nightly">技术预览版本 (Nightly)，极不稳定，可能导致数据丢失或发生意料之外的崩溃。</string>
+    <string name="settings_warning_beta">发布前测试版本 (Beta)，不稳定，可能导致数据丢失。</string>
+
+    <string name="chat_model_options">本次对话选项</string>
+    <string name="settings_section_advanced">高级功能</string>
+    <string name="settings_mcp_access_desc">管理外部工具服务器和连接权限</string>
+    <string name="settings_section_diagnostics">性能诊断</string>
+    <string name="settings_stream_refresh_desc">刷新档位在下一次生成时生效。最快档约每秒发布 60 次；这是独立的显示节奏，并非与屏幕 VSync 逐帧同步。</string>
+    <string name="settings_stream_refresh_every_frame">约每秒 60 次（最快）</string>
+    <string name="settings_stream_refresh_30hz">约每秒 30 次</string>
+    <string name="settings_stream_refresh_15hz">约每秒 15 次</string>
+    <string name="settings_diagnostics_no_record">尚无生成诊断记录</string>
+    <string name="settings_diagnostics_summary">上次生成：%1$d ms · 文本长度 %2$d · UI 发布 %3$d 次</string>
+    <string name="settings_diagnostics_frames">JankStats 标记卡顿帧 %1$d/%2$d · 最长 UI 帧 %3$s ms</string>
+    <string name="settings_diagnostics_export">导出诊断信息</string>
+    <string name="settings_diagnostics_share_title">分享诊断信息</string>
+    <string name="settings_section_general">通用设置</string>
+    <string name="settings_theme_mode">外观模式</string>
+    <string name="settings_theme_mode_desc">选择应用如何适配系统外观</string>
+    <string name="settings_theme_follow_system">跟随系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_font_size">字体大小</string>
+    <string name="settings_font_size_desc">只调整文字，不改变图标和触控区域</string>
+    <string name="settings_font_scale_current">当前 %1$d%%</string>
+    <string name="settings_dark_mode">深色模式</string>
+    <string name="settings_dark_mode_desc">切换应用视觉主题</string>
+    <string name="settings_resume_last_conversation">启动时恢复上次对话</string>
+    <string name="settings_resume_last_conversation_desc">关闭时，每次启动都会开始一段新对话</string>
+    <string name="settings_section_language">语言</string>
+    <string name="settings_app_language">程序语言 (Language)</string>
+    <string name="settings_language_follow_system">跟随系统</string>
+    <string name="settings_language_zh_cn">中文（简体）</string>
+    <string name="settings_language_zh_tw">中文（繁體）</string>
+    <string name="settings_language_en">English (US)</string>
+
+    <string name="settings_section_update">更新</string>
+    <string name="settings_auto_update">自动检查更新</string>
+    <string name="settings_auto_update_desc">启动时自动检查新版本并提醒</string>
+
+    <string name="settings_section_about">支持与关于</string>
+    <string name="settings_about_app">关于 OpenDroidChat</string>
+    <string name="settings_about_app_desc">版本信息、开源许可与项目详情</string>
+
+    <!-- 关于界面 -->
+    <string name="about_title">关于程序</string>
+    <string name="about_back">返回</string>
+    <string name="about_app_name">Asitdo</string>
+    <string name="about_app_desc">Asitdo 是一款可连接多种模型服务的本地 AI 客户端。</string>
+    <string name="about_version">版本 %s</string>
+    <string name="about_version_nightly">Nightly Build</string>
+    <string name="about_version_beta">Beta Preview</string>
+    <string name="about_version_stable">Stable Release</string>
+    <string name="about_build_history">构建历史</string>
+    <string name="about_check_update">检查更新</string>
+    <string name="about_check_now">立即检查新版本</string>
+    <string name="about_get_update">获取更新</string>
+    <string name="about_get_update_with_version">获取更新 (%s)</string>
+    <string name="about_check_failed">检查失败: %s</string>
+    <string name="about_license_title">开放源代码许可</string>
+    <string name="about_license_desc">感谢为本项目提供支持的开源库</string>
+    <string name="about_legal_title">法律与隐私政策</string>
+    <string name="about_legal_desc">查看免责声明、隐私政策及知识产权相关条款</string>
+    <string name="about_copyright">© 2025-2026 HOE Team</string>
+    <string name="about_license_notice">Open-sourced under MIT License</string>
+
+    <!-- 开源许可界面 -->
+    <string name="license_title">开放源代码许可</string>
+    <string name="license_subtitle">感谢为开源社区做出贡献的开发者</string>
+    <string name="license_back">返回</string>
+
+    <!-- 法律声明界面 -->
+    <string name="legal_title">法律与隐私政策</string>
+    <string name="legal_subtitle">使用前请仔细阅读以下条款，包括免责声明与隐私权政策</string>
+    <string name="legal_back">返回</string>
+    <string name="legal_disclaimer_title">免责声明</string>
+    <string name="legal_disclaimer_body">本程序（OpenDroidChat）是一款图形化的大型语言模型（LLM）API 聊天客户端，其本身不提供、不生成、不创造任何内容。所有通过本程序展示或输出的内容，均完全由用户所对接的第三方 API 服务生成，与本程序开发者无关。</string>
+    <string name="legal_disclaimer_agree">使用者应充分了解并同意以下条款：</string>
+    <string name="legal_disclaimer_clause1">1. 本程序仅作为 API 调用的图形界面工具，不参与任何内容的生成、修改、审核或分发过程。</string>
+    <string name="legal_disclaimer_clause2">2. 由第三方 API 服务生成的任何内容，其准确性、合法性、合规性及可能引发的任何后果，均由使用者自行承担全部责任。</string>
+    <string name="legal_disclaimer_clause3">3. 本程序开发者不对因使用本程序而产生的任何直接或间接损失承担责任，包括但不限于数据丢失、业务中断、名誉损害或其他经济损失。</string>
+    <string name="legal_disclaimer_clause4">4. 使用者应确保其使用行为符合所在地法律法规及第三方 API 服务提供商的条款与政策。</string>
+    <string name="legal_disclaimer_clause5">5. 本程序开发者保留随时修改本免责声明的权利，修改后的条款一经发布即生效。建议使用者定期查阅本页面。</string>
+    <string name="legal_disclaimer_full">%1$s\n\n%2$s\n\n%3$s\n\n%4$s\n\n%5$s</string>
+
+    <!-- 生成内容与 MCP 免责 -->
+    <string name="legal_gen_title">生成内容与 MCP 工具调用</string>
+    <string name="legal_gen_body">本程序中的回答、代码、建议等内容均由您所选择的第三方大语言模型（LLM）API 生成，本程序不参与内容的生产、编辑或审核。AI 生成内容可能不准确、已经过时或具有误导性，不应作为医疗、法律、金融等专业领域的决策依据。\n\n当您启用 MCP（Model Context Protocol）服务器时，模型可以在对话过程中请求调用这些服务器提供的工具。工具调用由对应的第三方服务器实际执行，可能读取、修改或删除数据，也可能向外部服务发起请求。请仅启用来源可信的服务器，并在执行前自行评估风险。\n\n本程序仅负责转发模型的工具请求与返回结果，不对任何 MCP 服务器的可用性、安全性、返回值或副作用负责；因调用第三方工具导致的任何损失由使用者自行承担。\n\n对模型生成的代码、命令或操作建议，请在执行前自行审查。</string>
+
+    <!-- 隐私权政策 -->
+    <string name="legal_privacy_title">隐私权政策</string>
+    <string name="legal_privacy_body">数据存储：您的模型配置、API 密钥（使用 Android Keystore 加密保存）、对话历史与偏好设置全部存储在本设备的应用私有目录中。本程序不提供云同步，也不会把这些数据上传给开发者或任何第三方服务器。\n\n网络传输：只有在您主动发送消息、拉取 MCP 工具列表或调用工具时，本程序才会直接连接您配置的 API 提供方或 MCP 服务器，并且仅发送完成该请求所必需的信息（对话内容、系统提示、您选择的文件内容、工具参数）。这些信息不经过开发者控制的服务器。\n\n信息收集：开发者不收集、不存储、不出售任何个人信息。本程序不包含任何统计、广告或遥测 SDK，也不会在后台采集您的使用数据。\n\n更新检查：当您开启「自动检查更新」或手动检查更新时，本程序会访问 GitHub Releases 获取版本信息，该请求不包含您的对话内容或 API 密钥。\n\n第三方服务：您使用的 LLM 提供方、MCP 服务器与 GitHub 分别适用其自身的隐私政策，其数据处理行为不受本程序控制，请查阅相应条款。\n\n数据删除：您可以随时在历史对话中删除单条会话或清空全部记录；卸载本程序会一并移除本机保存的全部配置与对话数据。\n\n未成年人：若您为未成年人，请在监护人指导下使用本程序，并避免输入个人敏感信息。</string>
+
+    <string name="legal_updated">最后更新：2026 年 11 月</string>
+
+    <!-- 首次启动法律同意 -->
+    <string name="legal_consent_title">法律与隐私政策</string>
+    <string name="legal_consent_message">使用 OpenDroidChat 前，请阅读并同意《法律与隐私政策》，其中包含免责声明、MCP 工具调用风险说明与隐私权政策。</string>
+    <string name="legal_consent_view">查看条款</string>
+    <string name="legal_consent_hint">请先阅读条款，阅读后即可点击「同意并继续」。</string>
+    <string name="legal_consent_agree">同意并继续</string>
+    <string name="legal_consent_disagree">不同意并退出</string>
+
+    <string name="legal_ip_title">知识产权声明</string>
+    <string name="legal_ip_body">本程序的源代码基于 MIT 许可证开源发布，您可以在遵守该许可证条款的前提下自由使用、修改和分发本程序。\n\n本程序所使用的第三方开源库均遵循其各自的许可证条款，具体信息请参阅「开放源代码许可」页面。\n\n本程序的名称、标识及相关视觉元素的知识产权归 HOE Team 所有，未经许可不得用于任何商业用途。</string>
+
+    <!-- 版本更新卡片 -->
+    <string name="version_card_in_use">正在使用</string>
+    <string name="version_card_syncing">同步中…</string>
+    <string name="version_card_get_latest">获取最新动态</string>
+    <string name="version_card_new_version_found">发现新版本: %s</string>
+    <string name="version_card_network_error">网络连接异常</string>
+    <string name="version_card_up_to_date">已是最新版本</string>
+    <string name="version_card_recheck">重新检查</string>
+    <string name="version_card_get_now">立即获取</string>
+
+    <!-- 消息气泡 -->
+    <string name="message_thinking_in_progress">思考中…</string>
+    <string name="message_thinking_complete">思考结束</string>
+    <string name="message_copied_to_clipboard">已复制到剪贴板</string>
+
+    <string name="message_copy">复制</string>
+    <!-- 加载指示器 -->
+    <string name="loading_waiting_for_response">正在等待 LLM API 响应…</string>
+
+    <!-- 模型列表项 -->
+    <string name="model_list_switch_first">请先切换到其他实例再删除</string>
+
+    <!-- 开源库卡片 -->
+    <string name="library_card_view_license">查看许可证</string>
+
+    <!-- 更新对话框 -->
+    <string name="update_dialog_title">发现新版本</string>
+    <string name="update_dialog_new_version">新版本: %s</string>
+    <string name="update_dialog_download_question">是否下载更新？</string>
+    <string name="update_dialog_download">下载新版本</string>
+    <string name="update_dialog_cancel">取消</string>
+
+    <!-- 提供商名称 -->
+    <string name="provider_openai">OpenAI / Azure OpenAI</string>
+    <string name="provider_gemini">Google Gemini API</string>
+    <string name="provider_deepseek">DeepSeek</string>
+    <string name="provider_dashscope">阿里云百炼(Dashscope)</string>
+    <string name="provider_claude">Claude</string>
+    <string name="provider_custom">自定义 API</string>
+
+    <!-- 错误信息 -->
+    <string name="error_config_required">请先配置有效的 LLM API 实例！</string>
+    <string name="error_api_url_or_key">API URL 或 API Key 不能为空。</string>
+    <string name="error_api_response">LLM API 响应出错: %s</string>
+    <string name="error_api_call_failed">API 调用失败：%s</string>
+    <string name="error_no_response">未能获取到 LLM API 响应。</string>
+    <string name="error_no_gemini_response">未能获取到 Gemini API 响应。</string>
+    <string name="error_no_claude_response">未能获取到 Claude API 响应。</string>
+    <string name="error_unknown">未知错误</string>
+
+    <!-- 历史对话 -->
+    <string name="chat_history">历史对话</string>
+    <string name="history_title">历史对话</string>
+    <string name="history_search_hint">搜索历史对话</string>
+    <string name="history_no_search_results">没有匹配的对话</string>
+    <string name="history_pinned">置顶</string>
+    <string name="history_pin">置顶对话</string>
+    <string name="history_unpin">取消置顶</string>
+    <string name="history_rename">重命名</string>
+    <string name="history_rename_title">重命名对话</string>
+    <string name="history_rename_save">保存</string>
+    <string name="history_actions">对话操作</string>
+    <string name="history_today">今天</string>
+    <string name="history_yesterday">昨天</string>
+    <string name="history_loading">正在加载历史对话…</string>
+    <string name="history_load_failed">暂时无法加载历史对话。</string>
+    <string name="history_retry">重试</string>
+    <string name="history_empty">还没有历史对话。\n发送第一条消息后，对话会自动保存在这里。</string>
+    <string name="history_delete">删除对话</string>
+    <string name="history_delete_confirm_title">删除该对话？</string>
+    <string name="history_delete_confirm_message">「%1$s」将从本机永久移除，此操作无法撤销。</string>
+    <string name="history_delete_confirm">删除</string>
+    <string name="history_cancel">取消</string>
+    <string name="history_clear_all">清空全部</string>
+    <string name="history_clear_all_confirm_title">清空全部历史对话？</string>
+    <string name="history_clear_all_confirm_message">所有历史对话都将从本机永久移除，此操作无法撤销。</string>
+    <string name="history_clear_all_confirm">清空</string>
+    <string name="history_message_count">%1$d 条消息</string>
+    <string name="history_active">当前对话</string>
+    <string name="history_untitled">新对话</string>
+    <string name="history_busy">正在生成回复，请稍后再切换对话</string>
+
+    <!-- 聊天页快捷开关 Chips -->
+    <string name="chat_chip_thinking">思考</string>
+    <string name="chat_chip_thinking_desc">开启后模型会先推理再作答</string>
+    <string name="chat_chip_effort">思考强度</string>
+    <string name="chat_chip_mcp">MCP 工具</string>
+    <string name="chat_chip_mcp_desc">允许模型调用 MCP 服务器工具</string>
+    <string name="chip_on">开</string>
+
+    <string name="chat_chip_mcp_compact_on">MCP开</string>
+    <string name="chat_chip_mcp_compact_off">MCP关</string>    <string name="chip_off">关</string>
+    <string name="about_update_unavailable">Asitdo 试验版暂不提供应用内更新，请通过项目发布渠道获取新版本。</string>
+    <string name="message_edit_heading">编辑消息</string>
+    <string name="message_edit_impact_notice">更新后，这条消息之后的对话会被移除，并从修改后的内容重新生成。</string>
+    <string name="message_edit_apply">更新并重新生成</string>
+    <string name="chat_open_drawer">打开会话菜单</string>
+</resources>

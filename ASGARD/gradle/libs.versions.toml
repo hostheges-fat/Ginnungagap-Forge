@@ -1,0 +1,73 @@
+[versions]
+agp = "9.4.1"
+composeMarkdown = "1.6.0"
+githubComposeMarkdown = "0.3.7"
+ioKtorKtorClientCore4 = "2.3.11"
+ioKtorKtorClientAndroid4 = "2.3.11"
+ioKtorKtorClientContentNegotiation4 = "2.3.11"
+ioKtorKtorSerializationKotlinxJson4 = "2.3.11"
+comGoogleCodeGsonGson4 = "2.11.0"
+androidxDatastoreDatastorePreferences4 = "1.0.0"
+kotlin = "2.2.10"
+coreKtx = "1.10.1"
+junit = "4.13.2"
+junitVersion = "1.1.5"
+espressoCore = "3.5.1"
+lifecycleRuntimeKtx = "2.6.1"
+lifecycleRuntimeCompose = "2.8.2"
+activityCompose = "1.8.0"
+composeBom = "2024.04.01"
+material3 = "1.3.1"
+navigationCompose = "2.7.7"
+lifecycleViewmodelCompose = "2.8.2"
+markwon = "4.6.2"
+appcompat = "1.8.0"
+androidxMetricsPerformance = "1.0.0"
+markdownRenderer = "0.46.0"
+latexRenderer = "1.6.3-kt2.1.0"
+kotlinStdlib = "2.2.10"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-datastore-datastore-preferences6 = { module = "androidx.datastore:datastore-preferences", version.ref = "androidxDatastoreDatastorePreferences4" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycleViewmodelCompose" }
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
+com-google-code-gson-gson6 = { module = "com.google.code.gson:gson", version.ref = "comGoogleCodeGsonGson4" }
+compose-markdown = { module = "org.jetbrains.compose.extras:compose-markdown", version.ref = "composeMarkdown" }
+github-compose-markdown = { module = "com.github.jeziellago:compose-markdown", version.ref = "githubComposeMarkdown" }
+io-ktor-ktor-serialization-kotlinx-json6 = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ioKtorKtorSerializationKotlinxJson4" }
+io-ktor-ktor-client-content-negotiation6 = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ioKtorKtorClientContentNegotiation4" }
+io-ktor-ktor-client-android6 = { module = "io.ktor:ktor-client-android", version.ref = "ioKtorKtorClientAndroid4" }
+io-ktor-ktor-client-core6 = { module = "io.ktor:ktor-client-core", version.ref = "ioKtorKtorClientCore4" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
+androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycleRuntimeCompose" }
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
+androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
+# 由 androidx.compose BOM 统一管理版本，因此这里不写 version
+androidx-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
+androidx-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+androidx-metrics-performance = { group = "androidx.metrics", name = "metrics-performance", version.ref = "androidxMetricsPerformance" }
+markwon-core = { module = "io.noties.markwon:core", version.ref = "markwon" }
+# Compose 原生 Markdown 渲染（替代 Markwon 的 AndroidView 方案）
+multiplatform-markdown-renderer = { module = "com.mikepenz:multiplatform-markdown-renderer", version.ref = "markdownRenderer" }
+multiplatform-markdown-renderer-m3 = { module = "com.mikepenz:multiplatform-markdown-renderer-m3", version.ref = "markdownRenderer" }
+multiplatform-markdown-renderer-code = { module = "com.mikepenz:multiplatform-markdown-renderer-code", version.ref = "markdownRenderer" }
+multiplatform-markdown-renderer-coil3 = { module = "com.mikepenz:multiplatform-markdown-renderer-coil3", version.ref = "markdownRenderer" }
+latex-renderer = { module = "io.github.huarangmeng:latex-renderer", version.ref = "latexRenderer" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

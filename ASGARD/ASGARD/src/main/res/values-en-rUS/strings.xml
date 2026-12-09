@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenDroidChat</string>
+
+    <!-- Navigation -->
+    <string name="nav_chat">Chat</string>
+    <string name="nav_models">Models</string>
+    <string name="nav_mcp">MCP</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Chat Screen -->
+    <string name="chat_input_placeholder">Type a message…</string>
+    <string name="chat_add_file">Add file</string>
+    <string name="chat_add_attachment">Add attachment</string>
+    <string name="chat_attach_file">File</string>
+    <string name="chat_attach_image">Image</string>
+    <string name="chat_photo_permission_required">Photo access permission is required to select images</string>
+    <string name="chat_return_to_latest">Back to latest</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_stop">Stop generation</string>
+    <string name="chat_generation_stopped">Generation stopped</string>
+    <string name="chat_ai_disclaimer">Answers are AI-generated and for reference only</string>
+    <string name="chat_remove_file">Remove file</string>
+    <string name="chat_file_read_error">Unable to read this file or file type not supported</string>
+    <string name="chat_retry">Retry</string>
+    <string name="chat_new_conversation">New conversation</string>
+    <string name="chat_empty_greeting">Welcome back. Start whenever you're ready.</string>
+    <string name="chat_empty_config_title">No Model Configured</string>
+    <string name="chat_empty_config_desc">Please add an LLM API instance to start chatting</string>
+    <string name="chat_empty_config_button">Go to Model Management</string>
+
+    <!-- Model Settings Screen -->
+    <string name="model_settings_title">Model Instances</string>
+    <string name="model_settings_add">Add Instance</string>
+    <string name="model_settings_empty_title">No model instances yet</string>
+    <string name="model_settings_empty">Tap the + button at the bottom right to add your first model</string>
+
+    <!-- Model Edit Screen -->
+    <string name="model_edit_title_add">Add New Model</string>
+    <string name="model_edit_title_edit">Configure Instance</string>
+    <string name="model_edit_save_add">Save &amp; Enable</string>
+    <string name="model_edit_save_edit">Save Changes</string>
+    <string name="model_edit_back">Back</string>
+
+    <string name="model_edit_section_basic">Basic Info</string>
+    <string name="model_edit_display_name">Display Name</string>
+    <string name="model_edit_display_name_hint">e.g. Qwen-Max-Pro</string>
+    <string name="model_edit_provider">API Provider</string>
+
+    <string name="model_edit_section_api">API Configuration</string>
+    <string name="model_edit_model_id">Model ID</string>
+    <string name="model_edit_model_id_hint">e.g. gpt-4o</string>
+    <string name="model_edit_api_key">API Key</string>
+    <string name="api_key_unavailable_warning">The saved API key could not be unlocked. Its stored value will be preserved when other settings are saved; re-enter a key only to replace it.</string>
+    <string name="settings_save_failed_warning">The settings could not be fully saved. Existing credentials were protected; check secure storage and try again.</string>
+    <string name="model_edit_custom_url">Base URL</string>
+    <string name="model_edit_custom_url_hint">https://api.example.com/v1</string>
+
+    <string name="model_edit_section_advanced">Advanced Preferences</string>
+    <string name="model_edit_system_prompt">System Prompt</string>
+    <string name="model_edit_system_prompt_hint">Define the AI\'s identity and behavior…</string>
+    <string name="model_edit_streaming">Streaming</string>
+    <string name="model_edit_streaming_desc">Enable to see typewriter-style real-time output</string>
+    <string name="model_edit_allow_image_upload">Allow image upload</string>
+    <string name="model_edit_allow_image_upload_desc">Allows selecting image files when the model supports it</string>
+    <string name="model_edit_image_warning_message">Some model providers may not support images for some models. Please choose carefully.</string>
+    <string name="model_edit_image_warning_confirm">Continue</string>
+    <string name="model_edit_image_warning_cancel">Cancel</string>
+
+    <string name="model_edit_thinking">Enable Thinking</string>
+    <string name="model_edit_thinking_deepseek">DeepSeek V4 Deep Thinking</string>
+    <string name="model_edit_claude_removed">The native Claude protocol has been removed. Delete this model or switch to a custom OpenAI-compatible endpoint.</string>
+    <string name="model_edit_thinking_claude">Claude Extended Thinking (Adaptive/Budget)</string>
+    <string name="model_edit_thinking_gemini">Gemini Deep Thinking</string>
+    <string name="model_edit_thinking_openai">OpenAI o-series / GPT-5 Reasoning</string>
+    <string name="model_edit_thinking_effort">Reasoning Effort</string>
+
+    <string name="model_edit_effort_none">None</string>
+    <string name="model_edit_effort_minimal">Minimal</string>
+    <string name="model_edit_effort_low">Low</string>
+    <string name="model_edit_effort_medium">Medium</string>
+    <string name="model_edit_effort_high">High</string>
+    <string name="model_edit_effort_max">Max</string>
+    <string name="model_edit_effort_xhigh">X-High</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">App Settings</string>
+    <string name="settings_warning_nightly">Technical preview (Nightly), highly unstable. May cause data loss or unexpected crashes.</string>
+    <string name="settings_warning_beta">Pre-release version (Beta), unstable. May cause data loss.</string>
+
+    <string name="chat_model_options">Conversation options</string>
+    <string name="settings_section_advanced">Advanced</string>
+    <string name="settings_mcp_access_desc">Manage external tool servers and connection permissions</string>
+    <string name="settings_section_diagnostics">Performance diagnostics</string>
+    <string name="settings_stream_refresh_desc">The cadence applies to the next generation. The fastest option targets about 60 UI updates per second; it is a timer cadence, not display VSync synchronization.</string>
+    <string name="settings_stream_refresh_every_frame">About 60 updates per second (fastest)</string>
+    <string name="settings_stream_refresh_30hz">About 30 updates per second</string>
+    <string name="settings_stream_refresh_15hz">About 15 updates per second</string>
+    <string name="settings_diagnostics_no_record">No generation diagnostics yet</string>
+    <string name="settings_diagnostics_summary">Last generation: %1$d ms · text length %2$d · %3$d UI publications</string>
+    <string name="settings_diagnostics_frames">JankStats janky frames %1$d/%2$d · max UI frame %3$s ms</string>
+    <string name="settings_diagnostics_export">Export diagnostics</string>
+    <string name="settings_diagnostics_share_title">Share diagnostics</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_theme_mode">Appearance</string>
+    <string name="settings_theme_mode_desc">Choose how the app follows the system appearance</string>
+    <string name="settings_theme_follow_system">Follow system</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_font_size">Text size</string>
+    <string name="settings_font_size_desc">Changes text only, not icons or touch targets</string>
+    <string name="settings_font_scale_current">Current %1$d%%</string>
+    <string name="settings_dark_mode">Dark Mode</string>
+    <string name="settings_dark_mode_desc">Toggle the app\'s visual theme</string>
+    <string name="settings_resume_last_conversation">Resume last conversation</string>
+    <string name="settings_resume_last_conversation_desc">When off, each launch starts a new conversation</string>
+    <string name="settings_section_language">Language</string>
+    <string name="settings_app_language">App Language</string>
+    <string name="settings_language_follow_system">Follow System</string>
+    <string name="settings_language_zh_cn">中文（简体）</string>
+    <string name="settings_language_zh_tw">中文（繁體）</string>
+    <string name="settings_language_en">English (US)</string>
+
+    <string name="settings_section_update">Updates</string>
+    <string name="settings_auto_update">Auto-check Updates</string>
+    <string name="settings_auto_update_desc">Automatically check for new versions on startup</string>
+
+    <string name="settings_section_about">Support &amp; About</string>
+    <string name="settings_about_app">About OpenDroidChat</string>
+    <string name="settings_about_app_desc">Version info, open-source licenses &amp; project details</string>
+
+    <!-- About Screen -->
+    <string name="about_title">About</string>
+    <string name="about_back">Back</string>
+    <string name="about_app_name">OpenDroidChat</string>
+    <string name="about_app_desc">A pure LLM API chat client. Built with Material 3 Expressive design, delivering a productive and visually delightful experience.</string>
+    <string name="about_version">Version %s</string>
+    <string name="about_version_nightly">Nightly Build</string>
+    <string name="about_version_beta">Beta Preview</string>
+    <string name="about_version_stable">Stable Release</string>
+    <string name="about_build_history">Build History</string>
+    <string name="about_check_update">Check for Updates</string>
+    <string name="about_check_now">Check for Updates Now</string>
+    <string name="about_get_update">Get Update</string>
+    <string name="about_get_update_with_version">Get Update (%s)</string>
+    <string name="about_check_failed">Check failed: %s</string>
+    <string name="about_license_title">Open Source Licenses</string>
+    <string name="about_license_desc">Acknowledgments for open-source libraries supporting this project</string>
+    <string name="about_legal_title">Legal &amp; Privacy</string>
+    <string name="about_legal_desc">View the disclaimer, privacy policy, and intellectual property terms</string>
+    <string name="about_copyright">© 2025-2026 HOE Team</string>
+    <string name="about_license_notice">Open-sourced under MIT License</string>
+
+    <!-- License Screen -->
+    <string name="license_title">Open Source Licenses</string>
+    <string name="license_subtitle">Acknowledgments for open-source developers</string>
+    <string name="license_back">Back</string>
+
+    <!-- Legal Screen -->
+    <string name="legal_title">Legal &amp; Privacy</string>
+    <string name="legal_subtitle">Please read the following terms carefully before use, including the disclaimer and privacy policy</string>
+    <string name="legal_back">Back</string>
+    <string name="legal_disclaimer_title">Disclaimer</string>
+    <string name="legal_disclaimer_body">OpenDroidChat is a graphical LLM API chat client. It does not provide, generate, or create any content. All content displayed or output through this application is generated entirely by third-party API services that you connect to, and is unrelated to the developers of this application.</string>
+    <string name="legal_disclaimer_agree">Users should fully understand and agree to the following terms:</string>
+    <string name="legal_disclaimer_clause1">1. This application serves solely as a graphical interface tool for API calls and does not participate in the generation, modification, review, or distribution of any content.</string>
+    <string name="legal_disclaimer_clause2">2. The user assumes full responsibility for the accuracy, legality, compliance, and any consequences of content generated by third-party API services.</string>
+    <string name="legal_disclaimer_clause3">3. The developers shall not be liable for any direct or indirect damages arising from the use of this application, including but not limited to data loss, business interruption, reputation damage, or other economic losses.</string>
+    <string name="legal_disclaimer_clause4">4. Users must ensure their usage complies with applicable laws and the terms and policies of third-party API providers.</string>
+    <string name="legal_disclaimer_clause5">5. The developers reserve the right to modify this disclaimer at any time. Modified terms take effect immediately upon publication. Users are advised to review this page periodically.</string>
+    <string name="legal_disclaimer_full">%1$s\n\n%2$s\n\n%3$s\n\n%4$s\n\n%5$s</string>
+
+    <!-- Generated content and MCP disclaimer -->
+    <string name="legal_gen_title">Generated Content &amp; MCP Tool Calls</string>
+    <string name="legal_gen_body">All answers, code, and suggestions shown in this app are generated by the third-party Large Language Model (LLM) API you configure. This app does not produce, edit, or review that content. AI-generated content may be inaccurate, outdated, or misleading and must not be used as the basis for decisions in medical, legal, financial, or other professional fields.\n\nWhen you enable an MCP (Model Context Protocol) server, the model may request the tools that server exposes during a conversation. Tool calls are executed by the third-party server itself and may read, modify, or delete data, or send requests to external services. Enable only servers you trust, and evaluate the risks yourself before use.\n\nThis app only forwards tool requests and results. It is not responsible for the availability, security, returned values, or side effects of any MCP server. Any loss caused by invoking third-party tools is borne by the user.\n\nReview any code, commands, or operational suggestions generated by the model before executing them.</string>
+
+    <!-- Privacy policy -->
+    <string name="legal_privacy_title">Privacy Policy</string>
+    <string name="legal_privacy_body">Data storage: Your model configurations, API keys (encrypted with the Android Keystore), conversation history, and preferences are stored only in private app storage on this device. This app provides no cloud sync and does not upload this data to the developer or any third-party server.\n\nNetwork transfer: This app connects directly to the API provider or MCP server you configure only when you send a message, fetch MCP tools, or invoke a tool. It sends only the information required for that request (conversation content, system prompt, the file content you selected, and tool arguments). This information never passes through a server controlled by the developer.\n\nData collection: The developer does not collect, store, or sell any personal information. This app contains no analytics, advertising, or telemetry SDKs and does not collect usage data in the background.\n\nUpdate checks: When you enable "Automatically check for updates" or check manually, the app contacts GitHub Releases for version information. That request contains no conversation content or API keys.\n\nThird-party services: Your LLM provider, MCP servers, and GitHub each have their own privacy policies. Their data processing is not controlled by this app; please review their terms.\n\nData deletion: You can delete a single conversation or clear all history at any time. Uninstalling the app removes all configurations and conversation data stored on this device.\n\nMinors: If you are a minor, use this app under the guidance of a guardian and avoid entering sensitive personal information.</string>
+
+    <string name="legal_updated">Last updated: November 2026</string>
+
+    <!-- First launch legal consent -->
+    <string name="legal_consent_title">Legal &amp; Privacy</string>
+    <string name="legal_consent_message">Before using OpenDroidChat, please read and agree to the Legal &amp; Privacy Policy, which covers the disclaimer, MCP tool call risks, and privacy policy.</string>
+    <string name="legal_consent_view">View Terms</string>
+    <string name="legal_consent_hint">Open the terms first; “Agree and Continue” unlocks afterwards.</string>
+    <string name="legal_consent_agree">Agree and Continue</string>
+    <string name="legal_consent_disagree">Disagree and Exit</string>
+
+    <string name="legal_ip_title">Intellectual Property</string>
+    <string name="legal_ip_body">The source code of this application is open-sourced under the MIT License. You are free to use, modify, and distribute it in compliance with the license terms.\n\nThird-party open-source libraries used by this application are governed by their respective licenses. See the \"Open Source Licenses\" page for details.\n\nThe name, logo, and related visual elements of this application are the intellectual property of HOE Team and may not be used for commercial purposes without permission.</string>
+
+    <!-- Version Update Card -->
+    <string name="version_card_in_use">In Use</string>
+    <string name="version_card_syncing">Syncing…</string>
+    <string name="version_card_get_latest">Get Latest</string>
+    <string name="version_card_new_version_found">New version found: %s</string>
+    <string name="version_card_network_error">Network Error</string>
+    <string name="version_card_up_to_date">Up to Date</string>
+    <string name="version_card_recheck">Re-check</string>
+    <string name="version_card_get_now">Get Now</string>
+
+    <!-- Message Bubble -->
+    <string name="message_thinking_in_progress">Thinking…</string>
+    <string name="message_thinking_complete">Thinking complete</string>
+    <string name="message_copied_to_clipboard">Copied to clipboard</string>
+    <string name="message_copy">Copy</string>
+    <string name="message_edit">Edit</string>
+    <string name="message_regenerate">Regenerate</string>
+    <string name="message_edit_save">Send</string>
+    <string name="message_edit_cancel">Cancel</string>
+    <string name="message_edit_placeholder">Edit or rewrite your message…</string>
+
+    <!-- Loading Indicator -->
+    <string name="loading_waiting_for_response">Waiting for LLM API response…</string>
+
+    <!-- Model List Item -->
+    <string name="model_list_switch_first">Please switch to another instance first before deleting</string>
+
+    <!-- Library Card -->
+    <string name="library_card_view_license">View License</string>
+
+    <!-- Update Dialog -->
+    <string name="update_dialog_title">New Version Available</string>
+    <string name="update_dialog_new_version">New version: %s</string>
+    <string name="update_dialog_download_question">Would you like to download the update?</string>
+    <string name="update_dialog_download">Download Update</string>
+    <string name="update_dialog_cancel">Cancel</string>
+
+    <!-- Provider Names -->
+    <string name="provider_openai">OpenAI / Azure OpenAI</string>
+    <string name="provider_gemini">Google Gemini API</string>
+    <string name="provider_deepseek">DeepSeek</string>
+    <string name="provider_dashscope">Alibaba Dashscope</string>
+    <string name="provider_claude">Claude</string>
+    <string name="provider_custom">Custom API</string>
+
+    <!-- Error Messages -->
+    <string name="error_config_required">Please configure a valid LLM API instance first!</string>
+    <string name="error_api_url_or_key">API URL or API Key cannot be empty.</string>
+    <string name="error_api_response">LLM API response error: %s</string>
+    <string name="error_api_call_failed">API call failed: %s</string>
+    <string name="error_no_response">Failed to get LLM API response.</string>
+    <string name="error_no_gemini_response">Failed to get Gemini API response.</string>
+    <string name="error_no_claude_response">Failed to get Claude API response.</string>
+    <string name="error_unknown">Unknown error</string>
+
+    <!-- MCP Server Screens -->
+    <string name="mcp_settings_title">MCP Servers</string>
+    <string name="mcp_settings_add">Add Server</string>
+    <string name="mcp_settings_empty_title">No MCP servers yet</string>
+    <string name="mcp_settings_empty">Tap the + button at the bottom right to add your first server</string>
+    <string name="mcp_back">Back</string>
+
+    <string name="mcp_edit_title_add">Add MCP Server</string>
+    <string name="mcp_edit_title_edit">Configure MCP Server</string>
+    <string name="mcp_edit_save_add">Save</string>
+    <string name="mcp_edit_save_edit">Save Changes</string>
+    <string name="mcp_edit_section_basic">Basic Info</string>
+    <string name="mcp_edit_name">Server Name</string>
+    <string name="mcp_edit_name_hint">e.g. Weather Service</string>
+    <string name="mcp_edit_url">Server URL</string>
+    <string name="mcp_edit_url_hint">https://mcp.example.com/mcp</string>
+    <string name="mcp_edit_api_key">API Key (optional)</string>
+    <string name="mcp_edit_api_key_hint">Fill in if the server requires authentication; leave empty if not</string>
+    <string name="mcp_edit_section_advanced">Description &amp; Enable</string>
+    <string name="mcp_edit_description">Description</string>
+    <string name="mcp_edit_description_hint">Describe the tools this server provides…</string>
+    <string name="mcp_edit_enabled">Enable this server</string>
+    <string name="mcp_edit_enabled_desc">When enabled, the model can call tools from this server</string>
+
+    <!-- Model Edit Screen MCP Toggle -->
+    <string name="model_edit_enable_mcp">Allow MCP Server Calls</string>
+    <string name="model_edit_enable_mcp_desc">When enabled, the model can call enabled MCP tools</string>
+
+    <!-- Message Bubble MCP Calls Container -->
+    <string name="message_mcp_tools_title">MCP tool calls (%1$d)</string>
+    <string name="message_mcp_call_item">%1$s · %2$s · %3$d ms</string>
+    <string name="message_mcp_loading">Calling %1$s · %2$s…</string>
+    <!-- History conversations -->
+    <string name="chat_history">History</string>
+    <string name="history_title">History</string>
+    <string name="history_search_hint">Search conversation history</string>
+    <string name="history_no_search_results">No matching conversations</string>
+    <string name="history_pinned">Pinned</string>
+    <string name="history_pin">Pin conversation</string>
+    <string name="history_unpin">Unpin conversation</string>
+    <string name="history_rename">Rename</string>
+    <string name="history_rename_title">Rename conversation</string>
+    <string name="history_rename_save">Save</string>
+    <string name="history_actions">Conversation actions</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_loading">Loading conversation history…</string>
+    <string name="history_load_failed">Unable to load conversation history.</string>
+    <string name="history_retry">Retry</string>
+    <string name="history_empty">No conversations yet.\nSend your first message and it will be saved here automatically.</string>
+    <string name="history_delete">Delete conversation</string>
+    <string name="history_delete_confirm_title">Delete this conversation?</string>
+    <string name="history_delete_confirm_message">“%1$s” will be permanently removed from this device. This cannot be undone.</string>
+    <string name="history_delete_confirm">Delete</string>
+    <string name="history_cancel">Cancel</string>
+    <string name="history_clear_all">Clear all</string>
+    <string name="history_clear_all_confirm_title">Clear all conversations?</string>
+    <string name="history_clear_all_confirm_message">All conversations will be permanently removed from this device. This cannot be undone.</string>
+    <string name="history_clear_all_confirm">Clear</string>
+    <string name="history_message_count">%1$d messages</string>
+    <string name="history_active">Current</string>
+    <string name="history_untitled">New chat</string>
+    <string name="history_busy">Generating a reply, please wait before switching</string>
+
+    <!-- 聊天页快捷开关 Chips -->
+    <string name="chat_chip_thinking">Thinking</string>
+    <string name="chat_chip_thinking_desc">Let the model reason before answering</string>
+    <string name="chat_chip_effort">Effort</string>
+    <string name="chat_chip_mcp">MCP Tools</string>
+    <string name="chat_chip_mcp_desc">Allow the model to call MCP server tools</string>
+    <string name="chip_on">On</string>
+
+    <string name="chat_chip_mcp_compact_on">MCP On</string>
+    <string name="chat_chip_mcp_compact_off">MCP Off</string>    <string name="chip_off">Off</string>
+    <string name="message_edit_heading">Edit message</string>
+    <string name="message_edit_impact_notice">Updating this message removes later messages and regenerates the conversation from this point.</string>
+    <string name="message_edit_apply">Update and regenerate</string>
+    <string name="chat_open_drawer">Open conversation menu</string>
+    <string name="message_select_text">Select text</string>
+    <string name="message_share">Share</string>
+</resources>
