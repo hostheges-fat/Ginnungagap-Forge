@@ -1,9 +1,11 @@
 name: Private source build
-run-name: Private source build · ${{ github.event.client_payload.source_sha || inputs.source_sha || github.sha }}
+run-name: Private source verification
 
 on:
-  repository_dispatch:
-    types: [private-source-build]
+  push:
+    branches: [main]
+    paths:
+      - ".build-revision"
   workflow_dispatch:
     inputs:
       source_sha:
@@ -15,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: private-source-build-${{ github.event.client_payload.source_sha || inputs.source_sha || github.run_id }}
+  group: private-source-build-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -25,15 +27,26 @@ jobs:
     timeout-minutes: 60
 
     steps:
+      - name: Checkout public runner configuration
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
       - name: Resolve immutable private source SHA and validate access configuration
         id: source
         shell: bash
         env:
-          REQUESTED_SHA: ${{ github.event.client_payload.source_sha || inputs.source_sha }}
+          INPUT_SHA: ${{ inputs.source_sha }}
           PRIVATE_SOURCE_REPOSITORY: ${{ vars.PRIVATE_SOURCE_REPOSITORY }}
           PRIVATE_SOURCE_READ_TOKEN: ${{ secrets.PRIVATE_SOURCE_READ_TOKEN }}
         run: |
           set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            test -s .build-revision
+            REQUESTED_SHA="$(tr -d '[:space:]' < .build-revision)"
+          else
+            REQUESTED_SHA="${INPUT_SHA:-}"
+          fi
           if [[ ! "${REQUESTED_SHA:-}" =~ ^[0-9a-fA-F]{40}$ ]]; then
             echo "A full 40-character private source commit SHA is required." >&2
             exit 1
