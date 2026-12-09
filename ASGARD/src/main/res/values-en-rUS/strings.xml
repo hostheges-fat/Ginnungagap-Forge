@@ -24,7 +24,7 @@
     <string name="chat_file_read_error">Unable to read this file or file type not supported</string>
     <string name="chat_retry">Retry</string>
     <string name="chat_new_conversation">New conversation</string>
-    <string name="chat_empty_greeting">Welcome back. Start whenever you're ready.</string>
+    <string name="chat_empty_greeting">Welcome back. Start whenever you\'re ready.</string>
     <string name="chat_empty_config_title">No Model Configured</string>
     <string name="chat_empty_config_desc">Please add an LLM API instance to start chatting</string>
     <string name="chat_empty_config_button">Go to Model Management</string>
