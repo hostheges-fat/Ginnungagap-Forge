@@ -1,25 +1,27 @@
 # Forge Repository Agent Rules
 
-This repository is the public source and build workspace. Once the owner confirms cutover, its default branch is the only active source-code authority.
+This is the **only active source-code repository** for Asitdo. The active code branch is `main`. Do not make product-code edits in the private engineering archive or maintain a second active source tree there.
 
-## Before changing code
-1. Inspect this file, the current branch, the latest commit and current CI runs.
-2. The owner may privately provide a separate engineering archive URL and its internal entry location. Use only the exact owner-provided details; do not guess them.
-3. When the owner provides that archive, read its current status, handoff and version scope before changing product behavior. Product requirements and acceptance decisions live in the private archive; implementation lives here.
-4. If no private archive details were provided in the current task, ask the owner for them before making a product-scope decision. Do not search for hidden paths or expose private archive details.
+## Before every task
+1. Inspect this file, the current branch, live `main` HEAD, recent commits and current Actions runs.
+2. The owner maintains a separate private engineering archive containing product requirements, version scopes, handoffs, audits, historical decisions and acceptance records. The owner may privately provide its URL and internal entry details. Use only the exact details supplied by the owner; never guess or search for hidden paths.
+3. Before product-behavior changes, read the owner's latest private status, handoff and version scope. If those private details are not available in the task, ask the owner to provide them before making scope decisions.
+4. Treat public `main` as the source-of-truth for code even when an older private branch contains a familiar copy. Historical private code is reference material only.
 
 ## Repository boundaries
-- Commit Android, Kotlin, Compose, Gradle, tests and public CI changes here.
-- Do not copy private handoffs, personal context, private screenshots, internal audit notes or hidden archive material into this repository.
-- Never commit API keys, access tokens, signing material, keystores, passwords, local.properties or private build outputs.
-- Keep stable signing material in GitHub Actions Secrets only. Never print secret values.
-- Do not run untrusted fork code in workflows that can access signing or private-source secrets.
-- Do not introduce automatic bidirectional synchronization with a private archive.
-- Do not rename branches or rewrite history unless the owner explicitly asks.
+- Commit Android, Kotlin, Compose, Gradle, tests, public workflows and source-facing build fixes here.
+- The private archive is for product specs, plans, handoffs, audits, engineering notes and acceptance evidence. Do not copy those documents into this public repository.
+- Never commit API keys, access tokens, signing material, keystores, passwords, `local.properties`, private screenshots, personal context or private build outputs.
+- Keep stable signing material in GitHub Actions Secrets only. Never print secret values and never ask the owner to paste them into chat.
+- Do not run untrusted fork code in workflows that can access signing Secrets. This repository's current build workflow is limited to the trusted `main` push and manual dispatch.
+- Do not introduce automatic bidirectional synchronization with the private archive.
+- Do not rename branches, rewrite history, or alter repository visibility unless the owner explicitly asks.
 
-## Engineering discipline
-- Preserve applicationId `com.hostheges.asitdo`, stable signing identity, API-key ciphertext/Keystore compatibility and existing local conversation data.
+## Engineering and release discipline
+- Preserve `applicationId=com.hostheges.asitdo`, stable signing identity, API-key ciphertext/Keystore compatibility and existing local conversation data.
 - Keep version scope and acceptance criteria from the owner-provided private archive.
-- Separate app/test source SHA from docs-only commits, workflow run IDs, artifacts and device acceptance.
-- A workflow that never obtains a runner is neither a source-code failure nor a pass.
-- Do not mark a release accepted until the required tests, signing checks, APK provenance and owner device acceptance are evidenced.
+- Separate source SHA, docs/workflow commits, workflow run IDs, test reports, APK artifacts, signing verification, device checks and owner acceptance.
+- A runner-allocation success is not a build success. A build success is not a release acceptance.
+- If signing Secrets are unavailable, artifacts are diagnostic-only and must not be described as update-compatible or used to overwrite an installed Asitdo app.
+- Give the owner the exact successful Actions run URL, actual artifact name, source SHA, app version/versionCode, signing state and artifact expiry. Do not invent direct APK URLs.
+- Do not create a GitHub Release until required automation, fixed-signature verification and owner device acceptance are complete.
