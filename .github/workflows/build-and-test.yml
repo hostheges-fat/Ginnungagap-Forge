@@ -267,7 +267,7 @@ jobs:
         with:
           name: Build-${{ steps.source.outputs.source_sha }}-${{ steps.signing.outputs.available == 'true' && steps.verify-signing.outcome == 'success' && 'signed' || 'diagnostic-only' }}
           path: |
-            source/ASGARD/build/outputs/apk/**/*.apk
+            source/ASGARD/build/outputs/apk/release/app-release.apk
             ${{ runner.temp }}/private-source-delivery/build-provenance.txt
           if-no-files-found: warn
           retention-days: 3
@@ -280,7 +280,6 @@ jobs:
           path: |
             source/ASGARD/build/reports/tests/**
             source/ASGARD/build/reports/androidTests/connected/debug/**
-            source/ASGARD/build/outputs/androidTest-results/connected/**
             ${{ runner.temp }}/gradle-build.log
           if-no-files-found: warn
           retention-days: 3
