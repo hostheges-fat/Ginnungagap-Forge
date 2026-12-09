@@ -1,36 +1,88 @@
-name: Asitdo — Build, Test and Package
+name: Private source build
+run-name: Private source build · ${{ github.event.client_payload.source_sha || inputs.source_sha || github.sha }}
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "ASGARD/**"
-      - "gradle/**"
-      - "build.gradle.kts"
-      - "settings.gradle.kts"
-      - "gradle.properties"
-      - "gradlew"
-      - ".github/workflows/build-and-test.yml"
+  repository_dispatch:
+    types: [private-source-build]
   workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact 40-character commit SHA from the private source repository
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: asitdo-forge-${{ github.ref }}
-  cancel-in-progress: true
+  group: private-source-build-${{ github.event.client_payload.source_sha || inputs.source_sha || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   build-test-package:
-    name: JVM, Debug, Release/R8 and API 35 tests
+    name: JVM, Debug, Release/R8 and API 35 verification
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v6
+      - name: Resolve immutable private source SHA and validate access configuration
+        id: source
+        shell: bash
+        env:
+          REQUESTED_SHA: ${{ github.event.client_payload.source_sha || inputs.source_sha }}
+          PRIVATE_SOURCE_REPOSITORY: ${{ vars.PRIVATE_SOURCE_REPOSITORY }}
+          PRIVATE_SOURCE_READ_TOKEN: ${{ secrets.PRIVATE_SOURCE_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${REQUESTED_SHA:-}" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "A full 40-character private source commit SHA is required." >&2
+            exit 1
+          fi
+          if [ -z "${PRIVATE_SOURCE_REPOSITORY:-}" ]; then
+            echo "Missing repository variable PRIVATE_SOURCE_REPOSITORY." >&2
+            exit 1
+          fi
+          if [ -z "${PRIVATE_SOURCE_READ_TOKEN:-}" ]; then
+            echo "Missing Actions secret PRIVATE_SOURCE_READ_TOKEN." >&2
+            exit 1
+          fi
+          echo "::add-mask::$PRIVATE_SOURCE_REPOSITORY"
+          echo "source_sha=${REQUESTED_SHA,,}" >> "$GITHUB_OUTPUT"
 
-      - name: Set up JDK 21
+      - name: Checkout private source at the requested commit
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ vars.PRIVATE_SOURCE_REPOSITORY }}
+          ref: ${{ steps.source.outputs.source_sha }}
+          token: ${{ secrets.PRIVATE_SOURCE_READ_TOKEN }}
+          path: source
+          persist-credentials: false
+
+      - name: Verify source checkout and read app metadata
+        id: app-version
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACTUAL_SHA="$(git -C source rev-parse HEAD)"
+          EXPECTED_SHA="${{ steps.source.outputs.source_sha }}"
+          if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+            echo "Private source checkout SHA mismatch." >&2
+            exit 1
+          fi
+          BUILD_FILE="source/ASGARD/build.gradle.kts"
+          test -s "$BUILD_FILE"
+          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' "$BUILD_FILE" | head -n 1)"
+          VERSION_CODE="$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' "$BUILD_FILE" | head -n 1)"
+          APPLICATION_ID="$(sed -nE 's/^[[:space:]]*applicationId = "([^"]+)".*/\1/p' "$BUILD_FILE" | head -n 1)"
+          test -n "$VERSION_NAME" && test -n "$VERSION_CODE" && test -n "$APPLICATION_ID"
+          {
+            echo "source_sha=$ACTUAL_SHA"
+            echo "version_name=$VERSION_NAME"
+            echo "version_code=$VERSION_CODE"
+            echo "application_id=$APPLICATION_ID"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up JetBrains JDK 21
         uses: actions/setup-java@v6
         with:
           distribution: jetbrains
@@ -40,6 +92,8 @@ jobs:
 
       - name: Configure Gradle cache
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -53,39 +107,27 @@ jobs:
           set +o pipefail
           yes | sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
 
-      - name: Read application version
-        id: app-version
-        shell: bash
-        run: |
-          set -euo pipefail
-          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' ASGARD/build.gradle.kts | head -n 1)"
-          VERSION_CODE="$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' ASGARD/build.gradle.kts | head -n 1)"
-          APPLICATION_ID="$(sed -nE 's/^[[:space:]]*applicationId = "([^"]+)".*/\1/p' ASGARD/build.gradle.kts | head -n 1)"
-          test -n "$VERSION_NAME" && test -n "$VERSION_CODE" && test -n "$APPLICATION_ID"
-          {
-            echo "version_name=$VERSION_NAME"
-            echo "version_code=$VERSION_CODE"
-            echo "application_id=$APPLICATION_ID"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Prepare fixed Asitdo signing identity
+      - name: Prepare fixed signing identity
         id: signing
         shell: bash
         env:
           ASITDO_KEYSTORE_BASE64: ${{ secrets.ASITDO_KEYSTORE_BASE64 }}
           ASITDO_KEYSTORE_PASSWORD: ${{ secrets.ASITDO_KEYSTORE_PASSWORD }}
+          EXPECTED_SIGNING_CERT_SHA256: ${{ vars.EXPECTED_SIGNING_CERT_SHA256 }}
         run: |
           set -euo pipefail
           if [ -z "${ASITDO_KEYSTORE_BASE64:-}" ] || [ -z "${ASITDO_KEYSTORE_PASSWORD:-}" ]; then
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Fixed signing Secrets are not configured. Build outputs will be diagnostic candidates only and must not be used to update an installed Asitdo app."
+            echo "::warning::Stable signing Secrets are not configured. APKs will be diagnostic-only and must not update an installed app."
             exit 0
           fi
-
-          KEYSTORE_PATH="$RUNNER_TEMP/asitdo-upload.p12"
+          if [ -z "${EXPECTED_SIGNING_CERT_SHA256:-}" ]; then
+            echo "Missing repository variable EXPECTED_SIGNING_CERT_SHA256. Refusing an unverified signed build." >&2
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/private-source-upload.p12"
           printf '%s' "$ASITDO_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
-
           {
             echo "ASITDO_KEYSTORE_PATH=$KEYSTORE_PATH"
             echo "ASITDO_KEYSTORE_PASSWORD=$ASITDO_KEYSTORE_PASSWORD"
@@ -96,32 +138,36 @@ jobs:
 
       - name: Run JVM tests and build Debug plus Release/R8 APKs
         shell: bash
+        working-directory: source
         run: |
           set -euo pipefail
-          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease > "$RUNNER_TEMP/gradle-build.log" 2>&1 || {
+            echo "Gradle verification failed. The detailed log will be attached as a short-lived diagnostic artifact." >&2
+            tail -n 35 "$RUNNER_TEMP/gradle-build.log" >&2
+            exit 1
+          }
 
       - name: Verify fixed signing certificate on Debug and Release APKs
         if: steps.signing.outputs.available == 'true'
         shell: bash
+        env:
+          EXPECTED_SIGNING_CERT_SHA256: ${{ vars.EXPECTED_SIGNING_CERT_SHA256 }}
         run: |
           set -euo pipefail
           APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
-          EXPECTED="FF:FA:27:C1:33:25:BD:80:71:FA:E4:07:3C:B1:9B:F8:15:9E:3E:B9:DA:8B:77:C9:36:EF:89:D3:4D:60:4C:5B"
-
+          EXPECTED_NORMALIZED="$(printf '%s' "$EXPECTED_SIGNING_CERT_SHA256" | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
           for APK in \
-            "ASGARD/build/outputs/apk/debug/app-debug.apk" \
-            "ASGARD/build/outputs/apk/release/app-release.apk"; do
+            "source/ASGARD/build/outputs/apk/debug/app-debug.apk" \
+            "source/ASGARD/build/outputs/apk/release/app-release.apk"; do
             test -s "$APK"
             OUTPUT="$("$APKSIGNER" verify --verbose --print-certs "$APK")"
             ACTUAL="$(printf '%s\n' "$OUTPUT" | sed -nE 's/.*certificate SHA-256 digest: ([0-9A-Fa-f:]+).*/\1/p' | head -n 1)"
             ACTUAL_NORMALIZED="$(printf '%s' "$ACTUAL" | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
-            EXPECTED_NORMALIZED="$(printf '%s' "$EXPECTED" | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
-
-            if [ "$ACTUAL_NORMALIZED" != "$EXPECTED_NORMALIZED" ]; then
+            if [ -z "$ACTUAL_NORMALIZED" ] || [ "$ACTUAL_NORMALIZED" != "$EXPECTED_NORMALIZED" ]; then
               echo "Fixed signing certificate mismatch: $APK" >&2
               exit 1
             fi
-            echo "Fixed signing certificate verified: $APK"
+            echo "Fixed signing certificate verified."
           done
 
       - name: Run Android API 35 instrumentation tests
@@ -135,7 +181,7 @@ jobs:
           emulator-boot-timeout: 600
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
+          script: cd source && ./gradlew --no-daemon :app:connectedDebugAndroidTest
 
       - name: Write build provenance
         if: always()
@@ -144,52 +190,53 @@ jobs:
           VERSION_NAME: ${{ steps.app-version.outputs.version_name }}
           VERSION_CODE: ${{ steps.app-version.outputs.version_code }}
           APPLICATION_ID: ${{ steps.app-version.outputs.application_id }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
           SIGNING_AVAILABLE: ${{ steps.signing.outputs.available }}
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/asitdo-delivery"
+          mkdir -p "$RUNNER_TEMP/private-source-delivery"
           {
-            echo "repository=hostheges-fat/Ginnungagap-Forge"
-            echo "branch=$GITHUB_REF_NAME"
-            echo "source_sha=$GITHUB_SHA"
+            echo "source_sha=${SOURCE_SHA:-unresolved}"
             echo "version_name=${VERSION_NAME:-unknown}"
             echo "version_code=${VERSION_CODE:-unknown}"
             echo "application_id=${APPLICATION_ID:-unknown}"
             echo "workflow_run_id=$GITHUB_RUN_ID"
             echo "workflow_run_attempt=$GITHUB_RUN_ATTEMPT"
-            echo "workflow_run_url=https://github.com/hostheges-fat/Ginnungagap-Forge/actions/runs/$GITHUB_RUN_ID"
+            echo "workflow_run_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             if [ "${SIGNING_AVAILABLE:-false}" = "true" ]; then
               echo "stable_signing=certificate-verification-step-required"
             else
               echo "stable_signing=NOT_CONFIGURED_DIAGNOSTIC_ONLY"
             fi
-          } > "$RUNNER_TEMP/asitdo-delivery/build-provenance.txt"
+          } > "$RUNNER_TEMP/private-source-delivery/build-provenance.txt"
 
-      - name: Summarize delivery state
+      - name: Summarize verification and signing state
         if: always()
         shell: bash
         env:
           SIGNING_AVAILABLE: ${{ steps.signing.outputs.available }}
           VERSION_NAME: ${{ steps.app-version.outputs.version_name }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
         run: |
-          if [ "${SIGNING_AVAILABLE:-false}" = "true" ]; then
-            echo "## Asitdo ${VERSION_NAME:-unknown}: signing material was configured" >> "$GITHUB_STEP_SUMMARY"
-            echo "The fixed-certificate verification step must also pass before this APK is update-compatible." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "## Asitdo ${VERSION_NAME:-unknown}: diagnostic build only" >> "$GITHUB_STEP_SUMMARY"
-            echo "Fixed signing Secrets are missing. Do not install these APKs over an existing Asitdo installation." >> "$GITHUB_STEP_SUMMARY"
-          fi
-          echo "Source SHA: `$GITHUB_SHA`" >> "$GITHUB_STEP_SUMMARY"
-          echo "Run ID: `$GITHUB_RUN_ID`" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Private-source build result"
+            echo "Source SHA: \`${SOURCE_SHA:-unresolved}\`"
+            echo "App version: \`${VERSION_NAME:-unknown}\`"
+            if [ "${SIGNING_AVAILABLE:-false}" = "true" ]; then
+              echo "Stable signing material was configured; certificate verification must also pass."
+            else
+              echo "Diagnostic-only: fixed-signing Secrets are not configured."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APKs and build provenance
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Asitdo-${{ steps.app-version.outputs.version_name }}-${{ github.sha }}-${{ steps.signing.outputs.available == 'true' && 'signed-check-required' || 'diagnostic-only' }}
+          name: Build-${{ steps.source.outputs.source_sha }}-${{ steps.signing.outputs.available == 'true' && 'signed-check-required' || 'diagnostic-only' }}
           path: |
-            ASGARD/build/outputs/apk/**/*.apk
-            ${{ runner.temp }}/asitdo-delivery/build-provenance.txt
+            source/ASGARD/build/outputs/apk/**/*.apk
+            ${{ runner.temp }}/private-source-delivery/build-provenance.txt
           if-no-files-found: warn
           retention-days: 3
 
@@ -197,11 +244,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Asitdo-test-reports-${{ github.sha }}
+          name: Verification-${{ steps.source.outputs.source_sha }}
           path: |
-            ASGARD/build/reports/tests/**
-            ASGARD/build/reports/androidTests/connected/debug/**
-            ASGARD/build/outputs/androidTest-results/connected/**
+            source/ASGARD/build/reports/tests/**
+            source/ASGARD/build/reports/androidTests/connected/debug/**
+            source/ASGARD/build/outputs/androidTest-results/connected/**
             ${{ runner.temp }}/gradle-build.log
           if-no-files-found: warn
           retention-days: 3
