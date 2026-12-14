@@ -209,7 +209,12 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: cd source && ./gradlew --no-daemon :app:connectedDebugAndroidTest
+          script: |
+            # The hosted AVD exposes a virtual hardware keyboard. Explicitly allow
+            # the software IME so WindowInsets.ime exercises the resize path.
+            adb shell settings put secure show_ime_with_hard_keyboard 1
+            adb shell ime list -s
+            cd source && ./gradlew --no-daemon :app:connectedDebugAndroidTest
 
       - name: Write build provenance
         if: always()
