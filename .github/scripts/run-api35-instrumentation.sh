@@ -17,7 +17,7 @@ capture_adb_with_timeout() {
     return 0
   else
     command_status="$?"
-    printf '\\n[diagnostic command timed out or failed; exit=%s]\n' "$command_status" >> "$output_path"
+    printf '\n[diagnostic command timed out or failed; exit=%s]\n' "$command_status" >> "$output_path"
     return 0
   fi
 }
