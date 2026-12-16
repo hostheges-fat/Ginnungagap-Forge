@@ -60,26 +60,40 @@ FOCUS_STATE="$(get_focus_state)"
 printf '%s\n' "$FOCUS_STATE"
 printf '%s\n' "$FOCUS_STATE" > "$DIAG_DIR/preflight-initial-window-focus.txt"
 
-# TCG cold boots have occasionally left the system launcher in an ANR window.
-# This is not an app failure: recover the HOME process before running UI tests.
-if grep -q 'Application Not Responding: com.google.android.apps.nexuslauncher' <<< "$FOCUS_STATE"; then
-  echo "Detected ANR window on Android launcher; recording state and restarting HOME before tests." >&2
-  capture_diagnostics 0 "launcher-anr-before-recovery"
-  adb shell am force-stop com.google.android.apps.nexuslauncher || true
+# The Android 35 TCG cold boot can leave focus on SDK Setup or with no
+# current window even after boot_completed. UI tests are only meaningful once
+# the actual Pixel HOME launcher owns both current focus and focused app.
+HOME_FOCUS_PATTERN='com.google.android.apps.nexuslauncher.*NexusLauncherActivity'
+if grep -q 'Application Not Responding: com.google.android.apps.nexuslauncher' <<< "$FOCUS_STATE" ||
+   ! grep -q "mCurrentFocus=.*$HOME_FOCUS_PATTERN" <<< "$FOCUS_STATE" ||
+   ! grep -q "mFocusedApp=.*$HOME_FOCUS_PATTERN" <<< "$FOCUS_STATE"; then
+  echo "Android HOME focus is not ready (ANR/null/SDK Setup/other activity); capturing state and normalizing HOME." >&2
+  capture_diagnostics 0 "home-focus-before-recovery"
+
+  if grep -q 'Application Not Responding: com.google.android.apps.nexuslauncher' <<< "$FOCUS_STATE"; then
+    adb shell am force-stop com.google.android.apps.nexuslauncher || true
+  fi
+  if grep -q 'com.google.android.googlesdksetup/.DefaultActivity' <<< "$FOCUS_STATE" ||
+     grep -q 'mCurrentFocus=null' <<< "$FOCUS_STATE"; then
+    adb shell am force-stop com.google.android.googlesdksetup || true
+  fi
   adb shell input keyevent KEYCODE_HOME || true
-  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME || true
+  adb shell am start -W -n com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity || true
   sleep 4
 
   FOCUS_STATE="$(get_focus_state)"
-  echo "=== API 35 emulator focus after HOME recovery ==="
+  echo "=== API 35 emulator focus after explicit Pixel HOME launch ==="
   printf '%s\n' "$FOCUS_STATE"
   printf '%s\n' "$FOCUS_STATE" > "$DIAG_DIR/preflight-post-recovery-window-focus.txt"
+fi
 
-  if grep -q 'Application Not Responding: com.google.android.apps.nexuslauncher' <<< "$FOCUS_STATE"; then
-    echo "Launcher ANR persisted after targeted HOME restart; refusing to run invalid IME/focus tests." >&2
-    capture_diagnostics 2 "launcher-anr-persisted"
-    exit 2
-  fi
+# Do not start Espresso while the emulator has no real, healthy HOME focus.
+if grep -q 'Application Not Responding: com.google.android.apps.nexuslauncher' <<< "$FOCUS_STATE" ||
+   ! grep -q "mCurrentFocus=.*$HOME_FOCUS_PATTERN" <<< "$FOCUS_STATE" ||
+   ! grep -q "mFocusedApp=.*$HOME_FOCUS_PATTERN" <<< "$FOCUS_STATE"; then
+  echo "Android HOME focus is still not healthy; refusing to run API 35 instrumentation." >&2
+  capture_diagnostics 2 "home-focus-not-ready"
+  exit 2
 fi
 
 # Store a clean pre-test state before Gradle starts and clears its own report tree.
