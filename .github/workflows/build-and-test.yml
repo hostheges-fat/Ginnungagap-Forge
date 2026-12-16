@@ -281,6 +281,7 @@ jobs:
           path: |
             source/ASGARD/build/reports/tests/**
             source/ASGARD/build/reports/androidTests/connected/debug/**
+            source/ASGARD/build/api35-emulator-diagnostics/**
             ${{ runner.temp }}/gradle-build.log
           if-no-files-found: warn
           retention-days: 3
