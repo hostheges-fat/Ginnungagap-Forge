@@ -6,20 +6,46 @@ set -Eeuo pipefail
 DIAG_DIR="source/ASGARD/build/api35-emulator-diagnostics"
 mkdir -p "$DIAG_DIR"
 
+capture_adb_with_timeout() {
+  local output_path="$1"
+  shift
+  local command_status=0
+
+  # A disconnected emulator makes adb shell wait forever by default. Keep each
+  # remote probe bounded so a failed device cannot consume the entire CI job.
+  if timeout --foreground --signal=TERM --kill-after=2s 7s adb "$@" > "$output_path" 2>&1; then
+    return 0
+  else
+    command_status="$?"
+    printf '\\n[diagnostic command timed out or failed; exit=%s]\n' "$command_status" >> "$output_path"
+    return 0
+  fi
+}
+
 capture_diagnostics() {
   local exit_status="${1:-1}"
   local label="${2:-failure}"
   mkdir -p "$DIAG_DIR"
-  echo "Collecting API 35 emulator diagnostics (label=$label, exit=$exit_status)." >&2
+  echo "Collecting bounded API 35 emulator diagnostics (label=$label, exit=$exit_status)." >&2
 
-  adb shell settings get secure show_ime_with_hard_keyboard > "$DIAG_DIR/$label-show_ime_with_hard_keyboard.txt" 2>&1 || true
-  adb shell settings get secure default_input_method > "$DIAG_DIR/$label-default_input_method.txt" 2>&1 || true
-  adb shell ime list -s > "$DIAG_DIR/$label-available-input-methods.txt" 2>&1 || true
-  adb shell dumpsys window windows > "$DIAG_DIR/$label-window-windows.txt" 2>&1 || true
-  adb shell dumpsys input_method > "$DIAG_DIR/$label-input-method.txt" 2>&1 || true
-  adb shell dumpsys activity activities > "$DIAG_DIR/$label-activity-activities.txt" 2>&1 || true
-  adb shell dumpsys activity processes > "$DIAG_DIR/$label-activity-processes.txt" 2>&1 || true
-  adb logcat -d -t 16000 -v threadtime > "$DIAG_DIR/$label-logcat.txt" 2>&1 || true
+  {
+    echo "captured_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "diagnostic_label=$label"
+    echo "original_exit_status=$exit_status"
+  } > "$DIAG_DIR/$label-host-state.txt"
+  ps -eo pid,ppid,stat,etime,args | grep -E '[e]mulator|[q]emu-system' >> "$DIAG_DIR/$label-host-state.txt" || true
+  free -h >> "$DIAG_DIR/$label-host-state.txt" 2>&1 || true
+  df -h "$RUNNER_TEMP" >> "$DIAG_DIR/$label-host-state.txt" 2>&1 || true
+
+  timeout --foreground --signal=TERM --kill-after=2s 7s adb devices -l > "$DIAG_DIR/$label-adb-devices.txt" 2>&1 || true
+  capture_adb_with_timeout "$DIAG_DIR/$label-show_ime_with_hard_keyboard.txt" shell settings get secure show_ime_with_hard_keyboard
+  capture_adb_with_timeout "$DIAG_DIR/$label-default_input_method.txt" shell settings get secure default_input_method
+  capture_adb_with_timeout "$DIAG_DIR/$label-available-input-methods.txt" shell ime list -s
+  capture_adb_with_timeout "$DIAG_DIR/$label-window-windows.txt" shell dumpsys window windows
+  capture_adb_with_timeout "$DIAG_DIR/$label-input-method.txt" shell dumpsys input_method
+  capture_adb_with_timeout "$DIAG_DIR/$label-activity-activities.txt" shell dumpsys activity activities
+  capture_adb_with_timeout "$DIAG_DIR/$label-activity-processes.txt" shell dumpsys activity processes
+  capture_adb_with_timeout "$DIAG_DIR/$label-logcat.txt" logcat -d -t 16000 -v threadtime
 
   return 0
 }
@@ -37,7 +63,11 @@ get_focus_state() {
 }
 
 echo "Waiting for API 35 emulator..."
-adb wait-for-device
+if ! timeout --foreground --signal=TERM --kill-after=3s 120s adb wait-for-device; then
+  echo "API 35 emulator did not remain available during preflight." >&2
+  capture_diagnostics 124 "device-wait-timeout"
+  exit 124
+fi
 adb shell input keyevent KEYCODE_WAKEUP || true
 adb shell wm dismiss-keyguard || true
 adb shell settings put secure show_ime_with_hard_keyboard 1
