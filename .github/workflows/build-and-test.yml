@@ -211,11 +211,46 @@ jobs:
           enable-hw-keyboard: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            # Keep the AVD hardware keyboard enabled and explicitly allow the
-            # software IME as well, so WindowInsets.ime exercises the resize path.
+            set -euo pipefail
+
+            # The headless AVD can report boot-complete while its keyguard/input
+            # method is still settling. Make the keyboard state explicit before
+            # Compose/IME tests start; do not weaken or skip any UI assertions.
+            adb wait-for-device
+            adb shell input keyevent KEYCODE_WAKEUP || true
+            adb shell wm dismiss-keyguard || true
             adb shell settings put secure show_ime_with_hard_keyboard 1
-            adb shell ime list -s
-            cd source && ./gradlew --no-daemon :app:connectedDebugAndroidTest
+
+            AVAILABLE_IMES="$(adb shell ime list -s | tr -d '\r')"
+            GBOARD_ID="$(printf '%s\n' "$AVAILABLE_IMES" | grep -m1 '^com.google.android.inputmethod.latin/' || true)"
+            if [ -n "$GBOARD_ID" ]; then
+              adb shell ime set "$GBOARD_ID"
+            fi
+            sleep 2
+
+            echo "=== API 35 emulator input preflight ==="
+            echo "show_ime_with_hard_keyboard=$(adb shell settings get secure show_ime_with_hard_keyboard | tr -d '\r')"
+            echo "default_input_method=$(adb shell settings get secure default_input_method | tr -d '\r')"
+            adb shell dumpsys input_method | grep -E 'mCurMethodId|mInputShown|mShowRequested|mInteractive' | head -n 20 || true
+            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | head -n 10 || true
+
+            DIAG_DIR="source/ASGARD/build/reports/androidTests/connected/debug/device-diagnostics"
+            mkdir -p "$DIAG_DIR"
+            adb logcat -c
+
+            if (cd source && ./gradlew --no-daemon :app:connectedDebugAndroidTest); then
+              echo "API 35 instrumentation tests completed successfully."
+            else
+              TEST_STATUS=$?
+              echo "API 35 instrumentation failed; capturing emulator focus/IME diagnostics." >&2
+              adb shell settings get secure show_ime_with_hard_keyboard > "$DIAG_DIR/show_ime_with_hard_keyboard.txt" 2>&1 || true
+              adb shell settings get secure default_input_method > "$DIAG_DIR/default_input_method.txt" 2>&1 || true
+              adb shell dumpsys window windows > "$DIAG_DIR/window-windows.txt" 2>&1 || true
+              adb shell dumpsys input_method > "$DIAG_DIR/input-method.txt" 2>&1 || true
+              adb shell dumpsys activity activities > "$DIAG_DIR/activity-activities.txt" 2>&1 || true
+              adb logcat -d -t 12000 -v threadtime > "$DIAG_DIR/logcat.txt" 2>&1 || true
+              exit "$TEST_STATUS"
+            fi
 
       - name: Write build provenance
         if: always()
