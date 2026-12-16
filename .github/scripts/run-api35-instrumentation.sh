@@ -59,7 +59,7 @@ on_preflight_error() {
 trap on_preflight_error ERR
 
 get_focus_state() {
-  adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+  timeout --foreground --signal=TERM --kill-after=2s 8s adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
 }
 
 echo "Waiting for API 35 emulator..."
