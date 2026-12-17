@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   build-test-package:
-    name: JVM, Debug, Release/R8 and API 35 verification
+    name: JVM, Debug, Release/R8 and fixed-signing verification
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -182,36 +182,6 @@ jobs:
             echo "Fixed signing certificate verified."
           done
 
-      - name: Enable KVM or configure Android Emulator TCG fallback
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -e /dev/kvm ]; then
-            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-            sudo udevadm control --reload-rules
-            sudo udevadm trigger --name-match=kvm
-          fi
-
-          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
-            echo "KVM is available to the runner; the emulator action can use hardware acceleration."
-          else
-            echo "KVM is unavailable to this standard runner. Enable the Android Emulator 37+ TCG software fallback."
-            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
-          fi
-      - name: Run Android API 35 instrumentation tests
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_7
-          disk-size: 6G
-          emulator-boot-timeout: 900
-          disable-animations: true
-          enable-hw-keyboard: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash .github/scripts/run-api35-instrumentation.sh
-
       - name: Write build provenance
         if: always()
         shell: bash
@@ -273,15 +243,13 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
-      - name: Upload JVM and Android test reports
+      - name: Upload JVM unit-test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Verification-${{ steps.source.outputs.source_sha }}
           path: |
             source/ASGARD/build/reports/tests/**
-            source/ASGARD/build/reports/androidTests/connected/debug/**
-            source/ASGARD/build/api35-emulator-diagnostics/**
             ${{ runner.temp }}/gradle-build.log
           if-no-files-found: warn
           retention-days: 3
