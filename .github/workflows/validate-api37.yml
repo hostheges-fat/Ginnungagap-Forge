@@ -1,4 +1,4 @@
-# Re-verify the API 37 test harness after pinning AndroidX Espresso 3.7.0.
+# Re-verify Android 17 IME collapse diagnostics with Espresso 3.7.0 (test-only source change).
 name: Android API 37 runtime validation
 run-name: API 37 runtime validation (Espresso 3.7.0)
 
