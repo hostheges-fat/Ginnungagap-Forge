@@ -1,12 +1,12 @@
-# Re-verify Android 17 IME collapse diagnostics with Espresso 3.7.0 (test-only source change).
+# Android 17 emulator diagnostics only; HONOR GT Pro physical-device acceptance is authoritative.
 name: Android API 37 runtime validation
-run-name: API 37 runtime validation (Espresso 3.7.0)
+run-name: Android 17 emulator diagnostics (Espresso 3.7.0)
 
 on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/validate-api37.yml"
+      - ".build-revision"
   workflow_dispatch:
     inputs:
       source_sha:
@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   api37-instrumentation:
-    name: Android API 37 instrumentation (targetSdk 36)
+    name: Android 17 emulator instrumentation (diagnostic only)
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -165,7 +165,9 @@ jobs:
             echo "compileSdk: \`${COMPILE_SDK:-unknown}\`"
             echo "targetSdk: \`${TARGET_SDK:-unknown}\`"
             echo "Version: \`${VERSION_NAME:-unknown}\`"
-            echo "This lane does not change targetSdk and does not replace HONOR GT Pro physical-device acceptance."
+            echo "This Android 17 emulator lane is diagnostic only; it does not determine product acceptance."
+            echo "HONOR GT Pro / MagicOS 11 / Android 17 physical-device validation is authoritative."
+            echo "Investigate emulator, IME and runner-environment evidence before changing production code."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload API 37 instrumentation reports and diagnostics
