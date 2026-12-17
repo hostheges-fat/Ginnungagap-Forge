@@ -80,9 +80,9 @@ jobs:
           test "$ACTUAL_SHA" = "$EXPECTED_SHA"
           BUILD_FILE="source/ASGARD/build.gradle.kts"
           test -s "$BUILD_FILE"
-          COMPILE_SDK="$(sed -nE 's/^[[:space:]]*compileSdk = ([0-9]+).*/\\1/p' "$BUILD_FILE" | head -n 1)"
-          TARGET_SDK="$(sed -nE 's/^[[:space:]]*targetSdk = ([0-9]+).*/\\1/p' "$BUILD_FILE" | head -n 1)"
-          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\\1/p' "$BUILD_FILE" | head -n 1)"
+          COMPILE_SDK="$(awk -F= '/^[[:space:]]*compileSdk = / { gsub(/[[:space:]]/, "", $2); print $2; exit }' "$BUILD_FILE")"
+          TARGET_SDK="$(awk -F= '/^[[:space:]]*targetSdk = / { gsub(/[[:space:]]/, "", $2); print $2; exit }' "$BUILD_FILE")"
+          VERSION_NAME="$(awk -F'"' '/^[[:space:]]*versionName = / { print $2; exit }' "$BUILD_FILE")"
           if [ "$COMPILE_SDK" != "37" ] || [ "$TARGET_SDK" != "36" ]; then
             echo "Expected compileSdk=37 and targetSdk=36; found compileSdk=$COMPILE_SDK targetSdk=$TARGET_SDK." >&2
             exit 1
