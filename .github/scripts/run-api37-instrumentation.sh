@@ -142,7 +142,7 @@ adb logcat -c || true
 # Capture the exact Gradle consistent-resolution graph before instrumentation.
 # This is diagnostic only: dependencyInsight failures are recorded but do not
 # alter the build or suppress the real connected-test result.
-{
+(
   cd source
   echo "=== debugCompileClasspath: concurrent-futures ==="
   ./gradlew --no-daemon :app:dependencyInsight --configuration debugCompileClasspath --dependency androidx.concurrent:concurrent-futures || true
@@ -168,7 +168,7 @@ adb logcat -c || true
 
   echo "=== debugAndroidTestCompileClasspath: espresso-core ==="
   ./gradlew --no-daemon :app:dependencyInsight --configuration debugAndroidTestCompileClasspath --dependency androidx.test.espresso:espresso-core || true
-} > "$DIAG_DIR/dependency-insight.txt" 2>&1
+) > "$DIAG_DIR/dependency-insight.txt" 2>&1
 
 if (cd source && ./gradlew --no-daemon :app:connectedDebugAndroidTest); then
   echo "API 37 instrumentation tests completed successfully."
