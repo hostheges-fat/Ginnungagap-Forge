@@ -157,6 +157,8 @@ adb logcat -c || true
 
   echo "=== debugRuntimeClasspath: concurrent-futures ==="
   ./gradlew --no-daemon :app:dependencyInsight --configuration debugRuntimeClasspath --dependency androidx.concurrent:concurrent-futures || true
+  echo "=== debugAndroidTestRuntimeClasspath: full dependency tree ==="
+  ./gradlew --no-daemon :app:dependencies --configuration debugAndroidTestRuntimeClasspath || true
 
   echo "=== debugAndroidTestCompileClasspath: ui-test-junit4 ==="
   ./gradlew --no-daemon :app:dependencyInsight --configuration debugAndroidTestCompileClasspath --dependency androidx.compose.ui:ui-test-junit4 || true
