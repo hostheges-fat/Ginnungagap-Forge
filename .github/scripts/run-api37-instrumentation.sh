@@ -149,6 +149,14 @@ adb logcat -c || true
 
   echo "=== debugAndroidTestCompileClasspath: concurrent-futures ==="
   ./gradlew --no-daemon :app:dependencyInsight --configuration debugAndroidTestCompileClasspath --dependency androidx.concurrent:concurrent-futures || true
+  echo "=== debugAndroidTestRuntimeClasspath: concurrent-futures ==="
+  ./gradlew --no-daemon :app:dependencyInsight --configuration debugAndroidTestRuntimeClasspath --dependency androidx.concurrent:concurrent-futures || true
+
+  echo "=== debugAndroidTestRuntimeClasspath: concurrent-futures-ktx ==="
+  ./gradlew --no-daemon :app:dependencyInsight --configuration debugAndroidTestRuntimeClasspath --dependency androidx.concurrent:concurrent-futures-ktx || true
+
+  echo "=== debugRuntimeClasspath: concurrent-futures ==="
+  ./gradlew --no-daemon :app:dependencyInsight --configuration debugRuntimeClasspath --dependency androidx.concurrent:concurrent-futures || true
 
   echo "=== debugAndroidTestCompileClasspath: ui-test-junit4 ==="
   ./gradlew --no-daemon :app:dependencyInsight --configuration debugAndroidTestCompileClasspath --dependency androidx.compose.ui:ui-test-junit4 || true
