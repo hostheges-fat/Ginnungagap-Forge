@@ -143,18 +143,7 @@ jobs:
           disable-animations: true
           enable-hw-keyboard: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: |
-            set -euo pipefail
-            adb wait-for-device
-            ACTUAL_API_LEVEL="$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
-            if [ "$ACTUAL_API_LEVEL" != "32" ]; then
-              echo "Expected Android API 32 but emulator reports $ACTUAL_API_LEVEL." >&2
-              exit 2
-            fi
-            echo "Confirmed Android API 32. Haze 1.1.0 uses its multi-layer progressive blur path here."
-            cd source
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest
-
+          script: bash .github/scripts/run-api32-instrumentation.sh
       - name: Summarize API 32 verification
         if: always()
         shell: bash
