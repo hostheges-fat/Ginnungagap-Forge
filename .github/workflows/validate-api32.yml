@@ -113,7 +113,7 @@ jobs:
         run: |
           set -euo pipefail
           set +o pipefail
-          yes | sdkmanager "platforms;android-32" "platforms;android-37" "build-tools;37.0.0" "system-images;android-32;google_apis;x86_64" "emulator"
+          yes | sdkmanager "platforms;android-32" "platforms;android-37.0" "build-tools;37.0.0" "system-images;android-32;google_apis;x86_64" "emulator"
 
       - name: Enable KVM or configure Android Emulator TCG fallback
         shell: bash
