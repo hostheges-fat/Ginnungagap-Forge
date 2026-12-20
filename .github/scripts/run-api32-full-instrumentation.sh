@@ -57,6 +57,25 @@ fi
 capture_state "pre-test"
 adb logcat -c || true
 
+# The Android Unified Test Platform asks Central for JUnit 1.13.3 artifacts.
+# Scope the GCS mirror to those groups in this ephemeral checkout only.
+python3 - "$SOURCE_DIR/settings.gradle.kts" <<'PY'
+from pathlib import Path
+import sys
+
+settings = Path(sys.argv[1])
+text = settings.read_text()
+old = '                includeGroup("org.slf4j")'
+new = old + '\n                includeGroup("org.junit.platform")\n                includeGroup("org.opentest4j")'
+if text.count(old) != 1:
+    raise SystemExit("Expected exactly one existing scoped GCS mirror content filter; refusing to patch settings.")
+patched = text.replace(old, new, 1)
+if patched.count('includeGroup("org.junit.platform")') != 1 or patched.count('includeGroup("org.opentest4j")') != 1:
+    raise SystemExit("Scoped mirror filter validation failed.")
+settings.write_text(patched)
+print("Applied temporary runner-only GCS Maven Central mirror filters for org.junit.platform and org.opentest4j.")
+PY
+
 cd "$SOURCE_DIR"
 ./gradlew --no-daemon :app:connectedDebugAndroidTest
 capture_state "post-test-success"
