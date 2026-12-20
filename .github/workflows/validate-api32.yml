@@ -1,0 +1,180 @@
+# Android 12L compatibility lane for Haze 1.1.0 progressive blur.
+name: Android API 32 compatibility validation
+run-name: Android 12L progressive blur validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/validate-api32.yml"
+      - ".build-revision"
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact 40-character private product source SHA (defaults to .build-revision)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-source-api32-validation-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  api32-instrumentation:
+    name: Android 12L emulator instrumentation (compatibility only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout public runner configuration
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Resolve immutable private source SHA
+        id: source
+        shell: bash
+        env:
+          INPUT_SHA: ${{ inputs.source_sha }}
+          PRIVATE_SOURCE_REPOSITORY: ${{ vars.PRIVATE_SOURCE_REPOSITORY }}
+          PRIVATE_SOURCE_READ_TOKEN: ${{ secrets.PRIVATE_SOURCE_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            test -s .build-revision
+            REQUESTED_SHA="$(tr -d '[:space:]' < .build-revision)"
+          else
+            REQUESTED_SHA="${INPUT_SHA:-}"
+            if [ -z "$REQUESTED_SHA" ]; then
+              test -s .build-revision
+              REQUESTED_SHA="$(tr -d '[:space:]' < .build-revision)"
+            fi
+          fi
+          if [[ ! "${REQUESTED_SHA:-}" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "A full 40-character private source commit SHA is required." >&2
+            exit 1
+          fi
+          if [ -z "${PRIVATE_SOURCE_REPOSITORY:-}" ] || [ -z "${PRIVATE_SOURCE_READ_TOKEN:-}" ]; then
+            echo "Private source repository access is not configured." >&2
+            exit 1
+          fi
+          echo "source_sha=${REQUESTED_SHA,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout private source at the requested commit
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ vars.PRIVATE_SOURCE_REPOSITORY }}
+          ref: ${{ steps.source.outputs.source_sha }}
+          token: ${{ secrets.PRIVATE_SOURCE_READ_TOKEN }}
+          path: source
+          persist-credentials: false
+
+      - name: Verify source SHA and Android build metadata
+        id: app-version
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACTUAL_SHA="$(git -C source rev-parse HEAD)"
+          EXPECTED_SHA="${{ steps.source.outputs.source_sha }}"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          BUILD_FILE="source/ASGARD/build.gradle.kts"
+          test -s "$BUILD_FILE"
+          COMPILE_SDK="$(awk -F= '/^[[:space:]]*compileSdk = / { gsub(/[[:space:]]/, "", $2); print $2; exit }' "$BUILD_FILE")"
+          TARGET_SDK="$(awk -F= '/^[[:space:]]*targetSdk = / { gsub(/[[:space:]]/, "", $2); print $2; exit }' "$BUILD_FILE")"
+          if [ "$COMPILE_SDK" != "37" ] || [ "$TARGET_SDK" != "36" ]; then
+            echo "Expected compileSdk=37 and targetSdk=36; found compileSdk=$COMPILE_SDK targetSdk=$TARGET_SDK." >&2
+            exit 1
+          fi
+          echo "source_sha=$ACTUAL_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JetBrains JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: jetbrains
+          java-version: "21"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Configure Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+
+      - name: Install Android 12L emulator image and compile SDK tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +o pipefail
+          yes | sdkmanager "platforms;android-32" "platforms;android-37" "build-tools;37.0.0" "system-images;android-32;google_apis;x86_64" "emulator"
+
+      - name: Enable KVM or configure Android Emulator TCG fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo "KVM is available to the runner."
+          else
+            echo "KVM is unavailable; enabling the Android Emulator TCG fallback."
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run Android API 32 instrumentation tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: "32"
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disk-size: 8G
+          emulator-boot-timeout: 900
+          disable-animations: true
+          enable-hw-keyboard: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -euo pipefail
+            adb wait-for-device
+            ACTUAL_API_LEVEL="$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+            if [ "$ACTUAL_API_LEVEL" != "32" ]; then
+              echo "Expected Android API 32 but emulator reports $ACTUAL_API_LEVEL." >&2
+              exit 2
+            fi
+            echo "Confirmed Android API 32. Haze 1.1.0 uses its multi-layer progressive blur path here."
+            cd source
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest
+
+      - name: Summarize API 32 verification
+        if: always()
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          {
+            echo "## Android 12L / API 32 runtime compatibility"
+            echo "Source SHA: \`${SOURCE_SHA:-unresolved}\`"
+            echo "Haze 1.1.0 uses its multi-layer progressive blur path on API 32 (not the API 33+ RuntimeShader path)."
+            echo "This emulator lane is diagnostic only; HONOR GT Pro / MagicOS physical-device validation remains authoritative."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload API 32 instrumentation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: API32-Verification-${{ steps.source.outputs.source_sha }}
+          path: |
+            source/ASGARD/build/reports/tests/**
+            source/ASGARD/build/reports/androidTests/connected/debug/**
+          if-no-files-found: warn
+          retention-days: 3
