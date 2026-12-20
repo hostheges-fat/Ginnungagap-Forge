@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - ".build-revision"
+      - ".github/workflows/build-and-test.yml"
   workflow_dispatch:
     inputs:
       source_sha:
