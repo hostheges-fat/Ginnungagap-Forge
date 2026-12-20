@@ -137,7 +137,7 @@ jobs:
           api-level: "32"
           target: google_apis
           arch: x86_64
-          profile: pixel_5
+          profile: pixel_7
           disk-size: 8G
           emulator-boot-timeout: 900
           disable-animations: true
@@ -165,5 +165,6 @@ jobs:
           path: |
             source/ASGARD/build/reports/tests/**
             source/ASGARD/build/reports/androidTests/connected/debug/**
+            source/ASGARD/build/api32-emulator-diagnostics/**
           if-no-files-found: warn
           retention-days: 3
