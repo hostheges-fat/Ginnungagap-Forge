@@ -3,11 +3,8 @@ name: Android API 32 compatibility validation
 run-name: Android 12L progressive blur validation
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/validate-api32.yml"
-      - ".build-revision"
+  # Optional manual compatibility research only. The product supports Android 17 only;
+  # changing the shared Android 17 build marker must not schedule Android 12L tests.
   workflow_dispatch:
     inputs:
       source_sha:
