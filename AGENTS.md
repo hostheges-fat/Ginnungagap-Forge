@@ -12,9 +12,7 @@ This repository is a public GitHub Actions runner host and a separate fictional 
 - Actual trigger policy (keep this section aligned with the workflow files below):
   - `build-and-test.yml`: `push` to `main` only when `.build-revision` changes; `workflow_dispatch` requires an explicit 40-character `source_sha`.
   - `validate-api37.yml`: `push` to `main` when `.build-revision` or its API 37 instrumentation script changes; `workflow_dispatch` accepts an optional `source_sha` and otherwise uses `.build-revision`.
-  - `validate-api32-full-experiment.yml`: `push` to `main` when `.api32-full-source` changes; `workflow_dispatch` accepts an optional `source_sha` and otherwise uses that pin file.
-  - `validate-api32-composer-diagnostics.yml`: `push` to `main` when `.api32-composer-source` or its diagnostic script changes; no manual-dispatch trigger is currently defined.
-  - `validate-api32.yml`: manual `workflow_dispatch` only.
+  - The Android 12L/API 32 experiment lane has been retired: its three workflows, three scripts and two pin files were removed from the active tree on 2026-12-22. Their Git history and completed run artifacts remain available for audit; they are not active product support.
   - `runner-probe.yml` is a separate runner diagnostic and does not check out private product source.
   - There is currently no `repository_dispatch` trigger. These are trusted-maintainer `main` pushes with path filters plus the manual workflows above. Keep `pull_request`, `pull_request_target`, fork execution and untrusted branch pushes out of private-source jobs.
 - Keep `GITHUB_TOKEN` permissions read-only. Private-source checkout and signing material use explicitly configured Actions secrets. The pinned SHA is data, not an authorization boundary: only trusted writes to `main` or authorized manual dispatch should start these jobs.
