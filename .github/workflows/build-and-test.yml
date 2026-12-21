@@ -6,7 +6,6 @@ on:
     branches: [main]
     paths:
       - ".build-revision"
-      - ".github/workflows/build-and-test.yml"
   workflow_dispatch:
     inputs:
       source_sha:
@@ -18,8 +17,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: private-source-build-${{ github.run_id }}
-  cancel-in-progress: false
+  group: private-source-build-${{ github.workflow }}-${{ github.ref }}-${{ inputs.source_sha || 'latest' }}
+  cancel-in-progress: true
 
 jobs:
   build-test-package:
