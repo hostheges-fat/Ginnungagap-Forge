@@ -8,14 +8,13 @@ on:
     paths:
       - ".api32-composer-source"
       - ".github/scripts/run-api32-composer-diagnostics.sh"
-      - ".github/workflows/validate-api32-composer-diagnostics.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: private-source-api32-composer-diagnostics-${{ github.run_id }}
-  cancel-in-progress: false
+  group: private-source-api32-composer-diagnostics-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   composer-ime-diagnostics:
