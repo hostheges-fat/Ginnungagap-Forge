@@ -9,14 +9,21 @@ This repository is a public GitHub Actions runner host and a separate fictional 
 - Keep only generic workflow configuration, required public licenses/attribution and the existing landing-page content in the current tree.
 
 ## Workflow safety
-- Allow only trusted `repository_dispatch` and owner `workflow_dispatch` triggers for private-source builds. Do not add `pull_request`, `pull_request_target`, untrusted push builds or fork execution.
-- Use read-only public `GITHUB_TOKEN` permissions. Private-source checkout and signing material must use explicitly configured Actions secrets.
+- Actual trigger policy (keep this section aligned with the workflow files below):
+  - `build-and-test.yml`: `push` to `main` only when `.build-revision` changes; `workflow_dispatch` requires an explicit 40-character `source_sha`.
+  - `validate-api37.yml`: `push` to `main` when `.build-revision` or its API 37 instrumentation script changes; `workflow_dispatch` accepts an optional `source_sha` and otherwise uses `.build-revision`.
+  - `validate-api32-full-experiment.yml`: `push` to `main` when `.api32-full-source` changes; `workflow_dispatch` accepts an optional `source_sha` and otherwise uses that pin file.
+  - `validate-api32-composer-diagnostics.yml`: `push` to `main` when `.api32-composer-source` or its diagnostic script changes; no manual-dispatch trigger is currently defined.
+  - `validate-api32.yml`: manual `workflow_dispatch` only.
+  - `runner-probe.yml` is a separate runner diagnostic and does not check out private product source.
+  - There is currently no `repository_dispatch` trigger. These are trusted-maintainer `main` pushes with path filters plus the manual workflows above. Keep `pull_request`, `pull_request_target`, fork execution and untrusted branch pushes out of private-source jobs.
+- Keep `GITHUB_TOKEN` permissions read-only. Private-source checkout and signing material use explicitly configured Actions secrets. The pinned SHA is data, not an authorization boundary: only trusted writes to `main` or authorized manual dispatch should start these jobs.
 - Never print tokens, passwords, keystore values or private source contents. Do not place secrets or private documents in artifacts.
 - Artifacts from this public repository are public deliverables. Upload only the necessary APK, build provenance and minimal test evidence; retain them for three days.
 - Use only standard `ubuntu-latest` hosted runners. Do not use larger or GPU runners.
 - Never claim an APK is update-compatible unless the existing fixed signing certificate is verified on both Debug and Release outputs.
 
 ## Delivery
-- Pin every build to an exact source commit SHA and verify the checked-out SHA before Gradle runs.
+- Pin every build to an exact source commit SHA and verify the checked-out SHA before Gradle runs. A push trigger reads the relevant pin file from the runner commit; a manual dispatch reads its explicit SHA or the documented fallback pin.
 - Preserve the exact Actions run URL, artifact name, source SHA, signing result and expiry in the private engineering record.
 - A successful workflow is not product acceptance. Device validation and explicit owner acceptance remain separate.
