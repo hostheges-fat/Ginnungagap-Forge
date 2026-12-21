@@ -18,8 +18,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: private-source-api32-full-validation-${{ github.run_id }}
-  cancel-in-progress: false
+  group: private-source-api32-full-validation-${{ github.workflow }}-${{ github.ref }}-${{ inputs.source_sha || 'latest' }}
+  cancel-in-progress: true
 
 jobs:
   api32-full-instrumentation:
