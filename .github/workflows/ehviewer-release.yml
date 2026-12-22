@@ -101,9 +101,9 @@ jobs:
           EXPECTED_SIGNING_CERT_SHA256: ${{ vars.EXPECTED_SIGNING_CERT_SHA256 }}
         run: |
           set -euo pipefail
-          test -n "$\{KEYSTORE_BASE64:-}" || { echo "Missing signing keystore secret." >&2; exit 1; }
-          test -n "$\{KEYSTORE_PASSWORD:-}" || { echo "Missing signing password secret." >&2; exit 1; }
-          test -n "$\{EXPECTED_SIGNING_CERT_SHA256:-}" || { echo "Missing expected signing certificate fingerprint." >&2; exit 1; }
+          test -n "${KEYSTORE_BASE64:-}" || { echo "Missing signing keystore secret." >&2; exit 1; }
+          test -n "${KEYSTORE_PASSWORD:-}" || { echo "Missing signing password secret." >&2; exit 1; }
+          test -n "${EXPECTED_SIGNING_CERT_SHA256:-}" || { echo "Missing expected signing certificate fingerprint." >&2; exit 1; }
           KEYSTORE_PATH="$RUNNER_TEMP/ehviewer-release.p12"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
@@ -136,11 +136,11 @@ jobs:
           set -euo pipefail
           APK_DIR="app/build/outputs/apk/appRelease/release"
           mapfile -t APK_FILES < <(find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print | sort)
-          if [ "$\{#APK_FILES[@]}" -ne 1 ]; then
-            echo "Expected exactly one Release APK; found $\{#APK_FILES[@]}." >&2
+          if [ "${#APK_FILES[@]}" -ne 1 ]; then
+            echo "Expected exactly one Release APK; found ${#APK_FILES[@]}." >&2
             exit 1
           fi
-          APK="$\{APK_FILES[0]}"
+          APK="${APK_FILES[0]}"
           AAPT="$ANDROID_HOME/build-tools/37.0.0/aapt"
           APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
           BADGING="$("$AAPT" dump badging "$APK")"
