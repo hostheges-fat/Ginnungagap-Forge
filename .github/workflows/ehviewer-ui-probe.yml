@@ -5,6 +5,11 @@ on:
   workflow_run:
     workflows: ["Ehviewer Pro Max signed Release"]
     types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - ".github/scripts/run-ehviewer-ui-probe.sh"
+      - ".github/workflows/ehviewer-ui-probe.yml"
   workflow_dispatch:
     inputs:
       run_id:

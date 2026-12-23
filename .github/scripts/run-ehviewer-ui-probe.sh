@@ -156,6 +156,13 @@ for path in sorted(glob.glob(os.path.join(out, "*.xml"))):
              and (min(n["x2"] - n["x1"], n["y2"] - n["y1"]) / scale) < min_dp]
     total_overlaps += len(overlaps); total_clips += len(clips); total_small += len(small)
     print(f"### {name}: text_nodes={len(texts)} overlaps={len(overlaps)} clipped={len(clips)} small_touch={len(small)}")
+    labels = []
+    for n in texts:
+        v = (n["text"] or "").strip()
+        if v and v not in labels:
+            labels.append(v)
+    if labels:
+        print("- texts: " + " | ".join(labels[:24]))
     for o in overlaps[:12]:
         print(f"- overlap: `{o[0][:48]}` × `{o[1][:48]}`")
     for c in clips[:8]:
