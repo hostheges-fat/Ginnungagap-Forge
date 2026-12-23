@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Diagnostic UI probe: installs a debuggable build of the pinned source, skips
-# first-run gates via app-private preferences, captures key screens and prints
-# downscaled screenshots as workflow-command annotations for text-only review.
 OUT="ui-probe/out"
 mkdir -p "$OUT"
 APK_PATH="${APP_APK:?APP_APK env is not set}"
+
+note() {
+  python3 -c 'import sys; print("::notice title=ui-nav::" + sys.argv[1][:350])' "$1" || true
+}
 
 echo "Waiting for emulator..."
 timeout --foreground --signal=TERM --kill-after=3s 150s adb wait-for-device
@@ -16,7 +17,7 @@ adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 0 || true
 adb shell input keyevent 82 || true
 
-# If Android 17 shows the screen-record consent prompt on first capture, accept it.
+# Warm-up capture: accept the Android 17 screen-record consent prompt if shown.
 adb exec-out screencap -p > /tmp/warmup.png 2>/dev/null || true
 sleep 1
 adb shell uiautomator dump /sdcard/warmup_ui.xml >/dev/null 2>&1 || true
@@ -45,7 +46,6 @@ fi
 echo "Installing $APK_PATH"
 adb install -r "$APK_PATH" > "$OUT/install.log" 2>&1 || { cat "$OUT/install.log"; exit 1; }
 
-# Skip first-run gates in the debuggable probe build so MainActivity opens home.
 cat > "$OUT/preferences.xml" <<'EOF'
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
@@ -61,23 +61,25 @@ adb shell "run-as ehviewer.pro.max mkdir -p shared_prefs" || true
 adb shell "run-as ehviewer.pro.max sh -c 'cat /data/local/tmp/eh_probe_preferences.xml > shared_prefs/ehviewer.pro.max_preferences.xml'" || true
 
 adb logcat -c || true
-echo "Launching Ehviewer Pro Max"
 adb shell am start -W -n ehviewer.pro.max/com.hippo.ehviewer.ui.MainActivity > "$OUT/launch.log" 2>&1 || true
 sleep 8
+
+dump_ui() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1 || true
+}
 
 capture() {
   local name="$1"
   adb exec-out screencap -p > "$OUT/$name.png" 2>/dev/null || true
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-  adb pull /sdcard/ui.xml "$OUT/$name.xml" >/dev/null 2>&1 || true
+  dump_ui "$OUT/$name.xml"
   echo "captured $name"
 }
 
-tap_from_dump() {
-  local file="$1" mode="$2" arg="$3"
-  python3 - "$file" "$mode" "$arg" <<'PY' || true
+path_of() {
+  python3 - "$1" "$2" <<'PY' || true
 import re, sys
-path, mode, arg = sys.argv[1], sys.argv[2], sys.argv[3]
+path, mode = sys.argv[1], sys.argv[2]
 try:
     s = open(path, encoding="utf-8", errors="ignore").read()
 except Exception:
@@ -95,115 +97,107 @@ for m in re.finditer(r'<node[^>]*>', s):
     if x2 <= x1 or y2 <= y1:
         continue
     nodes.append(dict(x1=x1, y1=y1, x2=x2, y2=y2, text=attr("text"),
-                      rid=attr("resource-id"), click=attr("clickable") == "true"))
+                      rid=attr("resource-id"), click=attr("clickable") == "true",
+                      cls=attr("class")))
 sw = max((n["x2"] for n in nodes), default=1080)
 sh = max((n["y2"] for n in nodes), default=2400)
 pick = None
-if mode == "rid":
-    pick = next((n for n in nodes if n["rid"].endswith(arg)), None)
-elif mode == "text":
-    pick = next((n for n in nodes if n["text"].strip() == arg), None) or \
-           next((n for n in nodes if arg in n["text"]), None)
+if mode.startswith("text="):
+    labels = [x for x in mode[5:].split("|") if x]
+    for lab in labels:
+        pick = next((n for n in nodes if n["text"].strip() == lab), None)
+        if pick: break
+        pick = next((n for n in nodes if lab in n["text"]), None)
+        if pick: break
+elif mode.startswith("rid="):
+    pick = next((n for n in nodes if n["rid"].endswith(mode[4:])), None)
 elif mode == "avatar":
-    cands = [n for n in nodes if n["click"] and n["x2"] < sw * 0.9
-             and n["y1"] < sh * 0.26 and n["y2"] < sh * 0.30
-             and (n["x2"] - n["x1"]) < sw * 0.35]
+    cands = [n for n in nodes if n["click"]
+             and n["x1"] >= 0 and n["x2"] < sw * 0.55
+             and n["y1"] < sh * 0.30 and n["y2"] < sh * 0.32
+             and (n["x2"] - n["x1"]) < sw * 0.40 and (n["y2"] - n["y1"]) < sh * 0.20
+             and 6000 <= (n["x2"] - n["x1"]) * (n["y2"] - n["y1"]) <= 350000]
     pick = min(cands, key=lambda n: (n["x2"] - n["x1"]) * (n["y2"] - n["y1"]), default=None)
 if pick:
     print((pick["x1"] + pick["x2"]) // 2, (pick["y1"] + pick["y2"]) // 2)
 PY
 }
 
-tap_at() {
-  local x="$1" y="$2"
-  adb shell input tap "$x" "$y" || true
+tap_mode() {
+  local file="$1" mode="$2"
+  local line
+  line="$(path_of "$file" "$mode")"
+  if [ -n "$line" ]; then
+    read -r TX TY <<< "$line"
+    adb shell input tap "$TX" "$TY" || true
+    return 0
+  fi
+  return 1
 }
 
-dismiss_dialogs() {
-  local round
-  for round in 1 2 3; do
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-    adb pull /sdcard/ui.xml "$OUT/dialog.xml" >/dev/null 2>&1 || true
-    python3 - "$OUT/dialog.xml" > "$OUT/tap.txt" <<'PY' || true
-import re, sys
-try:
-    s = open(sys.argv[1], encoding="utf-8", errors="ignore").read()
-except Exception:
-    sys.exit(0)
-labels = ("NOT NOW", "GOT IT", "知道了", "暂不", "跳过", "ALLOW", "GRANT", "OK", "确定")
-found = []
-for m in re.finditer(r'<node[^>]*>', s):
-    tag = m.group(0)
-    t = re.search(r'text="([^"]*)"', tag)
-    b = re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', tag)
-    if t and b:
-        v = t.group(1).strip()
-        if v in labels:
-            x1, y1, x2, y2 = map(int, b.groups())
-            found.append((labels.index(v), (x1 + x2) // 2, (y1 + y2) // 2))
-if found:
-    found.sort()
-    print(found[0][1], found[0][2])
-PY
-    if [ -s "$OUT/tap.txt" ]; then
-      read -r TX TY < "$OUT/tap.txt"
-      adb shell input tap "$TX" "$TY" || true
-      sleep 2
-    else
-      break
-    fi
-  done
+has_text() {
+  grep -qF -- "$2" "$1" 2>/dev/null
 }
 
-dismiss_dialogs
+# Dismiss first-run notices (storage permission prompt, quick-search tip/panel).
+for round in 1 2 3 4; do
+  dump_ui "$OUT/dialog.xml"
+  if has_text "$OUT/dialog.xml" "Grant file management permission" || has_text "$OUT/dialog.xml" "Quick search" && has_text "$OUT/dialog.xml" "GOT IT"; then
+    if tap_mode "$OUT/dialog.xml" "text=NOT NOW|暂不|GOT IT|知道了"; then note "dismissed round $round"; sleep 2; continue; fi
+  fi
+  if tap_mode "$OUT/dialog.xml" "text=NOT NOW|GOT IT|知道了"; then note "dismissed tip round $round"; sleep 2; continue; fi
+  if has_text "$OUT/dialog.xml" "Tap" && has_text "$OUT/dialog.xml" "Quick search"; then
+    adb shell input keyevent KEYCODE_BACK || true; note "closed quick search"; sleep 1; continue
+  fi
+  break
+done
+
 capture "home"
 
-# Open drawer from the search-bar menu button, falling back to an edge swipe.
-read -r TX TY < <(tap_from_dump "$OUT/home.xml" rid "search_menu") || true
-if [ -n "${TX:-}" ]; then
-  tap_at "$TX" "$TY"; sleep 2
-else
-  adb shell input swipe 4 900 700 900 280 || true
+# Open left navigation drawer.
+if ! tap_mode "$OUT/home.xml" "rid=search_menu"; then
+  adb shell input swipe 4 1200 760 1200 300 || true
+fi
+sleep 2
+dump_ui "$OUT/drawer_probe.xml"
+if ! has_text "$OUT/drawer_probe.xml" "Settings" && ! has_text "$OUT/drawer_probe.xml" "设置"; then
+  adb shell input swipe 4 1200 760 1200 300 || true
   sleep 2
 fi
 capture "drawer"
+if has_text "$OUT/drawer.xml" "Settings"; then note "drawer open ok"; else note "drawer check failed"; fi
 
-# Tap avatar in the drawer header, then confirm the dialog to open the option sheet.
-read -r TX TY < <(tap_from_dump "$OUT/drawer.xml" avatar "avatar") || true
-if [ -n "${TX:-}" ]; then tap_at "$TX" "$TY"; else tap_at 131 389; fi
+# Avatar -> confirm -> option sheet.
+if tap_mode "$OUT/drawer.xml" "avatar"; then note "avatar tapped"; else
+  adb shell input tap 256 473 || true
+  note "avatar fallback tap"
+fi
 sleep 2
 capture "avatar-confirm"
-read -r TX TY < <(tap_from_dump "$OUT/avatar-confirm.xml" rid "button1") || true
-if [ -z "${TX:-}" ]; then
-  read -r TX TY < <(tap_from_dump "$OUT/avatar-confirm.xml" text "Yes") || true
+if has_text "$OUT/avatar-confirm.xml" "Yes"; then note "confirm dialog ok"; fi
+if ! tap_mode "$OUT/avatar-confirm.xml" "rid=button1"; then
+  tap_mode "$OUT/avatar-confirm.xml" "text=YES|Yes|是|确定|OK" || true
 fi
-if [ -z "${TX:-}" ]; then
-  read -r TX TY < <(tap_from_dump "$OUT/avatar-confirm.xml" text "是") || true
-fi
-if [ -n "${TX:-}" ]; then tap_at "$TX" "$TY"; sleep 2; fi
+sleep 2
 capture "avatar-popup"
+if has_text "$OUT/avatar-popup.xml" "Take a photograph" || has_text "$OUT/avatar-popup.xml" "拍照"; then note "avatar popup ok"; else note "avatar popup check failed"; fi
 adb shell input keyevent KEYCODE_BACK || true
 sleep 1
 
-# Open settings from the drawer; if it closed with back, reopen the drawer first.
-tap_settings() {
-  local f="$1"
-  read -r TX TY < <(tap_from_dump "$f" text "设置") || true
-  if [ -z "${TX:-}" ]; then
-    read -r TX TY < <(tap_from_dump "$f" text "Settings") || true
-  fi
-  if [ -n "${TX:-}" ]; then tap_at "$TX" "$TY"; sleep 2; return 0; fi
-  return 1
-}
-if ! tap_settings "$OUT/drawer.xml"; then
-  adb shell input swipe 4 900 700 900 280 || true
+# Settings screen.
+dump_ui "$OUT/after_popup.xml"
+if ! has_text "$OUT/after_popup.xml" "Settings" && ! has_text "$OUT/after_popup.xml" "设置"; then
+  adb shell input swipe 4 1200 760 1200 300 || true
   sleep 2
-  capture "drawer2"
-  tap_settings "$OUT/drawer2.xml" || true
+  dump_ui "$OUT/drawer_probe.xml"
 fi
+if tap_mode "$OUT/drawer_probe.xml" "text=Settings|设置"; then note "settings tapped"; sleep 2
+elif tap_mode "$OUT/after_popup.xml" "text=Settings|设置"; then note "settings tapped2"; sleep 2
+elif tap_mode "$OUT/drawer.xml" "text=Settings|设置"; then note "settings tapped3"; sleep 2
+else note "settings tap failed"; fi
 capture "settings"
-read -r TX TY < <(tap_from_dump "$OUT/settings.xml" text "EH") || true
-if [ -n "${TX:-}" ]; then tap_at "$TX" "$TY"; sleep 2; capture "settings-eh"; fi
+if has_text "$OUT/settings.xml" "Settings"; then note "settings ok"; fi
+if tap_mode "$OUT/settings.xml" "text=EH"; then sleep 2; capture "settings-eh"; fi
 adb shell input keyevent KEYCODE_BACK || true
 sleep 1
 
