@@ -140,17 +140,19 @@ has_text() {
 }
 
 # Dismiss first-run notices (storage permission prompt, quick-search tip/panel).
+dismissed=0
 for round in 1 2 3 4; do
   dump_ui "$OUT/dialog.xml"
   if has_text "$OUT/dialog.xml" "Grant file management permission" || has_text "$OUT/dialog.xml" "Quick search" && has_text "$OUT/dialog.xml" "GOT IT"; then
-    if tap_mode "$OUT/dialog.xml" "text=NOT NOW|暂不|GOT IT|知道了"; then note "dismissed round $round"; sleep 2; continue; fi
+    if tap_mode "$OUT/dialog.xml" "text=NOT NOW|暂不|GOT IT|知道了"; then dismissed=$((dismissed+1)); sleep 2; continue; fi
   fi
-  if tap_mode "$OUT/dialog.xml" "text=NOT NOW|GOT IT|知道了"; then note "dismissed tip round $round"; sleep 2; continue; fi
+  if tap_mode "$OUT/dialog.xml" "text=NOT NOW|GOT IT|知道了"; then dismissed=$((dismissed+1)); sleep 2; continue; fi
   if has_text "$OUT/dialog.xml" "Tap" && has_text "$OUT/dialog.xml" "Quick search"; then
-    adb shell input keyevent KEYCODE_BACK || true; note "closed quick search"; sleep 1; continue
+    adb shell input keyevent KEYCODE_BACK || true; dismissed=$((dismissed+1)); sleep 1; continue
   fi
   break
 done
+if [ "$dismissed" -gt 0 ]; then note "dismissed $dismissed notices"; fi
 
 capture "home"
 
@@ -165,40 +167,54 @@ if ! has_text "$OUT/drawer_probe.xml" "Settings" && ! has_text "$OUT/drawer_prob
   sleep 2
 fi
 capture "drawer"
-if has_text "$OUT/drawer.xml" "Settings"; then note "drawer open ok"; else note "drawer check failed"; fi
+if has_text "$OUT/drawer.xml" "Settings" || has_text "$OUT/drawer.xml" "设置"; then note "drawer open ok"; else note "drawer check failed"; fi
 
 # Avatar -> confirm -> option sheet.
-if tap_mode "$OUT/drawer.xml" "avatar"; then note "avatar tapped"; else
+AV_LINE="$(path_of "$OUT/drawer.xml" avatar)"
+if [ -n "$AV_LINE" ]; then
+  read -r AX AY <<< "$AV_LINE"
+  adb shell input tap "$AX" "$AY" || true
+  note "avatar tapped $AX $AY"
+else
   adb shell input tap 256 473 || true
   note "avatar fallback tap"
 fi
 sleep 2
 capture "avatar-confirm"
-if has_text "$OUT/avatar-confirm.xml" "Yes"; then note "confirm dialog ok"; fi
+if has_text "$OUT/avatar-confirm.xml" "Yes" || has_text "$OUT/avatar-confirm.xml" "是"; then note "confirm dialog ok"; fi
 if ! tap_mode "$OUT/avatar-confirm.xml" "rid=button1"; then
   tap_mode "$OUT/avatar-confirm.xml" "text=YES|Yes|是|确定|OK" || true
 fi
 sleep 2
 capture "avatar-popup"
-if has_text "$OUT/avatar-popup.xml" "Take a photograph" || has_text "$OUT/avatar-popup.xml" "拍照"; then note "avatar popup ok"; else note "avatar popup check failed"; fi
-adb shell input keyevent KEYCODE_BACK || true
-sleep 1
+if has_text "$OUT/avatar-popup.xml" "Take a photograph" || has_text "$OUT/avatar-popup.xml" "拍照"; then
+  if has_text "$OUT/avatar-popup.xml" "更改头像" || has_text "$OUT/avatar-popup.xml" "Change avatar"; then note "avatar sheet ok"; else
+    if has_text "$OUT/avatar-popup.xml" "更改背景" || has_text "$OUT/avatar-popup.xml" "Change background"; then note "avatar sheet got background"; else note "avatar sheet title missing"; fi
+  fi
+else note "avatar popup check failed"; fi
+# Dismiss the sheet in place; the drawer stays open underneath.
+if ! tap_mode "$OUT/avatar-popup.xml" "text=Cancel|取消"; then adb shell input keyevent KEYCODE_BACK || true; fi
+sleep 2
 
 # Settings screen.
-adb shell input keyevent KEYCODE_BACK || true
-sleep 1
 dump_ui "$OUT/after_popup.xml"
 if ! has_text "$OUT/after_popup.xml" "Settings" && ! has_text "$OUT/after_popup.xml" "设置"; then
-  adb shell input swipe 4 1200 760 1200 300 || true
+  # Recover if the sheet closed the app or the drawer; avoid edge swipes (Android gesture back).
+  if ! has_text "$OUT/after_popup.xml" "Homepage" && ! has_text "$OUT/after_popup.xml" "主页"; then
+    adb shell am start -W -n ehviewer.pro.max/com.hippo.ehviewer.ui.MainActivity >/dev/null 2>&1 || true
+    sleep 6
+    dump_ui "$OUT/after_popup.xml"
+  fi
+  if ! tap_mode "$OUT/after_popup.xml" "rid=search_menu"; then
+    adb shell input swipe 60 1200 760 1200 300 || true
+  fi
   sleep 2
   dump_ui "$OUT/after_popup.xml"
 fi
-if tap_mode "$OUT/after_popup.xml" "text=Settings|设置"; then note "settings tapped"; sleep 2; else note "settings tap failed"; fi
+if tap_mode "$OUT/after_popup.xml" "text=Settings|设置"; then note "settings tapped"; sleep 3; else note "settings tap failed"; fi
 capture "settings"
-if has_text "$OUT/settings.xml" "Settings"; then note "settings ok"; else note "settings check failed"; fi
+if has_text "$OUT/settings.xml" "Advanced" || has_text "$OUT/settings.xml" "高级" || has_text "$OUT/settings.xml" "About" || has_text "$OUT/settings.xml" "更新与支持"; then note "settings ok"; else note "settings check failed"; fi
 if tap_mode "$OUT/settings.xml" "text=EH"; then sleep 2; capture "settings-eh"; fi
-adb shell input keyevent KEYCODE_BACK || true
-sleep 1
 
 DENSITY_DPI="$(adb shell wm density | tr -dc '0-9')"
 DENSITY_DPI="${DENSITY_DPI:-420}"

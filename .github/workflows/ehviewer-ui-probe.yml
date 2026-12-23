@@ -124,109 +124,43 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash .github/scripts/run-ehviewer-ui-probe.sh
 
-      - name: Emit UI screenshot annotations (home, drawer)
+      - name: Emit UI debug notices
         if: always()
         shell: bash
         run: |
           python3 - <<'PY'
-          import os, re, traceback
+          import os, re
           out='ui-probe/out'
           try:
-              from PIL import Image
-              print('::notice title=ui-debug::cwd=%s out=%s pil=ok' % (os.getcwd(), sorted(os.listdir(out))[:30]))
+              listing = sorted(os.listdir(out))[:30] if os.path.isdir(out) else 'MISSING'
+              print('::notice title=ui-debug::out=%s' % (listing,))
           except Exception as e:
-              print('::notice title=ui-debug::cwd=%s out=%s pil_err=%r' % (os.getcwd(), sorted(os.listdir(out))[:30] if os.path.isdir(out) else 'MISSING', e))
-          lc=os.path.join('ui-probe','out','logcat.txt')
+              print('::notice title=ui-error::' + repr(e)[:300])
+          lc=os.path.join(out,'logcat.txt')
           if os.path.exists(lc):
               lines=[ln.strip() for ln in open(lc,encoding='utf-8',errors='ignore') if re.search(r'FATAL EXCEPTION|AndroidRuntime|Caused by:|ClassCastException|Exception', ln)]
               if lines: print('::notice title=ui-crash::'+(' || '.join(lines[:10]))[:350])
           PY
-          python3 - <<'PY'
-          import base64, io, os, re, sys, traceback
-          names = [n for n in 'home,drawer'.split(',') if n]
-          out = 'ui-probe/out'
-          try:
-              from PIL import Image
-              for name in names:
-                  png = os.path.join(out, name + '.png')
-                  if not os.path.exists(png):
-                      print('::notice title=ui-miss::'+name)
-                      continue
-                  labels = []
-                  xmlp = os.path.join(out, name + '.xml')
-                  if os.path.exists(xmlp):
-                      for m in re.finditer(r'text="([^"]*)"', open(xmlp, encoding='utf-8', errors='ignore').read()):
-                          v = m.group(1).strip()
-                          if v and v not in labels:
-                              labels.append(v)
-                  im = Image.open(png).convert('RGB')
-                  w = 240
-                  im = im.resize((w, max(1, int(im.height * w / im.width))))
-                  b64 = ''
-                  for quality in (42, 32, 24, 16, 10):
-                      buf = io.BytesIO(); im.save(buf, 'JPEG', quality=quality, optimize=True)
-                      b64 = base64.b64encode(buf.getvalue()).decode()
-                      if len(b64) <= 8 * 3600:
-                          break
-                  chunks = [b64[i:i+3600] for i in range(0, len(b64), 3600)] or ['']
-                  for idx, chunk in enumerate(chunks):
-                      print(f'::notice title=ui-shot-{name}-{idx+1}of{len(chunks)}::b64:{chunk}')
-                  text = ' | '.join(labels[:24])[:380]
-                  if text:
-                      print(f'::notice title=ui-text-{name}::' + text)
-          except Exception as e:
-              print('::notice title=ui-error::' + repr(e)[:300])
-          PY
 
-      - name: Emit UI screenshot annotations (popup, settings)
+      - name: Emit UI screenshot annotations (home)
         if: always()
         shell: bash
-        run: |
-          python3 - <<'PY'
-          import os, traceback
-          out='ui-probe/out'
-          try:
-              from PIL import Image
-              print('::notice title=ui-debug::cwd=%s out=%s pil=ok' % (os.getcwd(), sorted(os.listdir(out))[:30]))
-          except Exception as e:
-              print('::notice title=ui-debug::cwd=%s out=%s pil_err=%r' % (os.getcwd(), sorted(os.listdir(out))[:30] if os.path.isdir(out) else 'MISSING', e))
-          PY
-          python3 - <<'PY'
-          import base64, io, os, re, sys, traceback
-          names = [n for n in 'avatar-popup,settings'.split(',') if n]
-          out = 'ui-probe/out'
-          try:
-              from PIL import Image
-              for name in names:
-                  png = os.path.join(out, name + '.png')
-                  if not os.path.exists(png):
-                      print('::notice title=ui-miss::'+name)
-                      continue
-                  labels = []
-                  xmlp = os.path.join(out, name + '.xml')
-                  if os.path.exists(xmlp):
-                      for m in re.finditer(r'text="([^"]*)"', open(xmlp, encoding='utf-8', errors='ignore').read()):
-                          v = m.group(1).strip()
-                          if v and v not in labels:
-                              labels.append(v)
-                  im = Image.open(png).convert('RGB')
-                  w = 240
-                  im = im.resize((w, max(1, int(im.height * w / im.width))))
-                  b64 = ''
-                  for quality in (42, 32, 24, 16, 10):
-                      buf = io.BytesIO(); im.save(buf, 'JPEG', quality=quality, optimize=True)
-                      b64 = base64.b64encode(buf.getvalue()).decode()
-                      if len(b64) <= 8 * 3600:
-                          break
-                  chunks = [b64[i:i+3600] for i in range(0, len(b64), 3600)] or ['']
-                  for idx, chunk in enumerate(chunks):
-                      print(f'::notice title=ui-shot-{name}-{idx+1}of{len(chunks)}::b64:{chunk}')
-                  text = ' | '.join(labels[:24])[:380]
-                  if text:
-                      print(f'::notice title=ui-text-{name}::' + text)
-          except Exception as e:
-              print('::notice title=ui-error::' + repr(e)[:300])
-          PY
+        run: python3 .github/scripts/emit-ui-shot.py home
+
+      - name: Emit UI screenshot annotations (drawer)
+        if: always()
+        shell: bash
+        run: python3 .github/scripts/emit-ui-shot.py drawer
+
+      - name: Emit UI screenshot annotations (avatar popup)
+        if: always()
+        shell: bash
+        run: python3 .github/scripts/emit-ui-shot.py avatar-popup
+
+      - name: Emit UI screenshot annotations (settings)
+        if: always()
+        shell: bash
+        run: python3 .github/scripts/emit-ui-shot.py settings
 
       - name: Upload screenshots, UI dumps and audit report
         if: always()
