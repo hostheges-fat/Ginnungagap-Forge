@@ -128,8 +128,10 @@ jobs:
           set -euo pipefail
           chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace :app:assembleAppReleaseRelease > "$RUNNER_TEMP/ehviewer-gradle-build.log" 2>&1 || {
-            echo "Release build failed; final Gradle output:" >&2
-            tail -n 60 "$RUNNER_TEMP/ehviewer-gradle-build.log" >&2
+            echo "Release build failed; compiler/resource diagnostics:" >&2
+            grep -nE '(^e: |\.kt:[0-9]+:[0-9]+|error:|Unresolved reference|Type mismatch|Expecting |^> Task .* FAILED|^Execution failed|^\* What went wrong)' "$RUNNER_TEMP/ehviewer-gradle-build.log" | tail -n 180 >&2 || true
+            echo "Final Gradle output:" >&2
+            tail -n 240 "$RUNNER_TEMP/ehviewer-gradle-build.log" >&2
             exit 1
           }
 
