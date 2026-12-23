@@ -66,8 +66,8 @@ jobs:
           test -s source/gradlew
           test -s source/app/build.gradle
           grep -Fq 'applicationId "ehviewer.pro.max"' source/app/build.gradle
-          grep -Fq 'versionCode 112' source/app/build.gradle
-          grep -Fq 'versionName "2026.12.22.3.00"' source/app/build.gradle
+          grep -Fq 'versionCode 113' source/app/build.gradle
+          grep -Fq 'versionName "2026.12.23.10.00"' source/app/build.gradle
           echo "Verified source commit: $ACTUAL_SHA"
 
       - name: Set up JDK 21
@@ -179,7 +179,7 @@ jobs:
             echo "source_sha=$SOURCE_SHA"
             echo "application_id=ehviewer.pro.max"
             echo "version_name=2026.12.22.3.00"
-            echo "version_code=112"
+            echo "version_code=113"
             echo "workflow_run_id=$GITHUB_RUN_ID"
             echo "workflow_run_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "stable_signing=VERIFIED_EXPECTED_CERTIFICATE"
@@ -189,7 +189,7 @@ jobs:
             echo "## Ehviewer signed Release"
             echo "- Source SHA: \`$SOURCE_SHA\`"
             echo "- Package: \`ehviewer.pro.max\`"
-            echo "- Version: \`2026.12.22.3.00 (112)\`"
+            echo "- Version: \`2026.12.23.10.00 (113)\`"
             echo "- Signing certificate: verified against the owner's pinned fingerprint"
             echo "- APK SHA-256: \`$APK_SHA256\`"
           } >> "$GITHUB_STEP_SUMMARY"
