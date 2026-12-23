@@ -218,6 +218,16 @@ adb shell input keyevent KEYCODE_HOME || true
 sleep 2
 capture "launcher"
 
+# Splash screen check: slow the animator scale so the entrance frame stays on screen.
+OLD_SCALE="$(adb shell settings get global animator_duration_scale 2>/dev/null | tr -dc '0-9.' || true)"
+adb shell settings put global animator_duration_scale 10 || true
+adb shell am start -n ehviewer.pro.max/com.hippo.ehviewer.ui.splash.SplashActivity >/dev/null 2>&1 || true
+sleep 2
+capture "splash"
+adb shell settings put global animator_duration_scale "${OLD_SCALE:-0}" || true
+adb shell input keyevent KEYCODE_HOME || true
+sleep 1
+
 DENSITY_DPI="$(adb shell wm density | tr -dc '0-9')"
 DENSITY_DPI="${DENSITY_DPI:-420}"
 python3 - "$OUT" "$DENSITY_DPI" <<'PY' | tee "$OUT/ui-audit.txt" | tee -a "$GITHUB_STEP_SUMMARY"

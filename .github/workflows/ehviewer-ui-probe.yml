@@ -178,6 +178,11 @@ jobs:
         shell: bash
         run: python3 .github/scripts/emit-ui-shot.py launcher
 
+      - name: Emit UI screenshot annotations (splash)
+        if: always()
+        shell: bash
+        run: python3 .github/scripts/emit-ui-shot.py splash
+
       - name: Upload screenshots, UI dumps and audit report
         if: always()
         uses: actions/upload-artifact@v4
