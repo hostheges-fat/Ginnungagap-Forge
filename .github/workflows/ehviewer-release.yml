@@ -130,6 +130,19 @@ jobs:
           ./gradlew --no-daemon --stacktrace :app:assembleAppReleaseRelease > "$RUNNER_TEMP/ehviewer-gradle-build.log" 2>&1 || {
             echo "Release build failed; compiler/resource diagnostics:" >&2
             grep -nE '(^e: |\.kt:[0-9]+:[0-9]+|error:|Unresolved reference|Type mismatch|Expecting |^> Task .* FAILED|^Execution failed|^\* What went wrong)' "$RUNNER_TEMP/ehviewer-gradle-build.log" | tail -n 180 >&2 || true
+            python3 - "$RUNNER_TEMP/ehviewer-gradle-build.log" <<'PY' || true
+          import re, sys
+          path = sys.argv[1]
+          lines = open(path, errors="ignore").read().splitlines()
+          pattern = re.compile(r'(^e: |\.kt:[0-9]+:[0-9]+.*error|\.java:[0-9]+: error|error:|Unresolved reference|Type mismatch|Expecting |^> Task .* FAILED|^Execution failed|^\* What went wrong|Caused by:|AAPT:|Android resource linking failed|Failed to compile)')
+          picked = [line.rstrip() for line in lines if pattern.search(line)]
+          if not picked:
+              picked = [line.rstrip() for line in lines[-60:]]
+          for line in picked[-25:]:
+              msg = line.replace("%", "%25").replace("\r", "")[:1200]
+              if msg:
+                  print("::error::" + msg)
+          PY
             echo "Final Gradle output:" >&2
             tail -n 240 "$RUNNER_TEMP/ehviewer-gradle-build.log" >&2
             exit 1
