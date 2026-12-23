@@ -90,8 +90,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          SDKMANAGER="$(command -v sdkmanager)"
           set +o pipefail
-          yes | sdkmanager --channel=3 "platforms;android-37" "build-tools;37.0.0"
+          yes | "$SDKMANAGER" --channel=3 "platforms;android-37.0" "build-tools;37.0.0"
+          set -o pipefail
+          test -s "$ANDROID_HOME/platforms/android-37.0/android.jar"
+          test -x "$ANDROID_HOME/build-tools/37.0.0/aapt"
+          test -x "$ANDROID_HOME/build-tools/37.0.0/apksigner"
 
       - name: Prepare the owner's fixed signing identity
         shell: bash
