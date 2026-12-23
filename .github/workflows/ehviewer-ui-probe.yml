@@ -138,8 +138,14 @@ jobs:
               print('::notice title=ui-error::' + repr(e)[:300])
           lc=os.path.join(out,'logcat.txt')
           if os.path.exists(lc):
-              lines=[ln.strip() for ln in open(lc,encoding='utf-8',errors='ignore') if re.search(r'FATAL EXCEPTION|AndroidRuntime|Caused by:|ClassCastException|Exception', ln)]
-              if lines: print('::notice title=ui-crash::'+(' || '.join(lines[:10]))[:350])
+              raw=open(lc,encoding='utf-8',errors='ignore').read().splitlines()
+              idx=[i for i,l in enumerate(raw) if 'FATAL EXCEPTION' in l]
+              if idx:
+                  i=idx[-1]
+                  print('::notice title=ui-crash::'+(' || '.join(l.strip() for l in raw[i:i+18]))[:1800])
+              else:
+                  lines=[ln.strip() for ln in raw if re.search(r'AndroidRuntime|IllegalStateException|ClassCastException|Resources\$NotFoundException', ln)]
+                  if lines: print('::notice title=ui-crash::'+(' || '.join(lines[-8:]))[:1200])
           PY
 
       - name: Emit UI screenshot annotations (home)
