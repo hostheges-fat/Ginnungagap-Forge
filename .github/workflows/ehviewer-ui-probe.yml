@@ -168,6 +168,11 @@ jobs:
         shell: bash
         run: python3 .github/scripts/emit-ui-shot.py settings
 
+      - name: Emit UI screenshot annotations (settings EH)
+        if: always()
+        shell: bash
+        run: python3 .github/scripts/emit-ui-shot.py settings-eh
+
       - name: Upload screenshots, UI dumps and audit report
         if: always()
         uses: actions/upload-artifact@v4

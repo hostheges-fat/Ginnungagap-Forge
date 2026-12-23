@@ -170,15 +170,12 @@ capture "drawer"
 if has_text "$OUT/drawer.xml" "Settings" || has_text "$OUT/drawer.xml" "设置"; then note "drawer open ok"; else note "drawer check failed"; fi
 
 # Avatar -> confirm -> option sheet.
-AV_LINE="$(path_of "$OUT/drawer.xml" avatar)"
-if [ -n "$AV_LINE" ]; then
-  read -r AX AY <<< "$AV_LINE"
-  adb shell input tap "$AX" "$AY" || true
-  note "avatar tapped $AX $AY"
-else
-  adb shell input tap 256 473 || true
-  note "avatar fallback tap"
-fi
+# Tap the drawer header avatar by layout (50dp from left, 148dp from top); the forest of
+# small clickables behind the open drawer (home hamburger, legacy nav) fools node picking.
+AV_DPI="$(adb shell wm density | tr -dc '0-9')"; AV_DPI="${AV_DPI:-420}"
+AX=$(( 50 * AV_DPI / 160 )); AY=$(( 148 * AV_DPI / 160 ))
+adb shell input tap "$AX" "$AY" || true
+note "avatar tapped $AX $AY"
 sleep 2
 capture "avatar-confirm"
 if has_text "$OUT/avatar-confirm.xml" "Yes" || has_text "$OUT/avatar-confirm.xml" "是"; then note "confirm dialog ok"; fi
