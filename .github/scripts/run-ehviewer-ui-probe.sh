@@ -119,12 +119,52 @@ tap_at() {
   adb shell input tap "$x" "$y" || true
 }
 
+dismiss_dialogs() {
+  local round
+  for round in 1 2 3; do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/ui.xml "$OUT/dialog.xml" >/dev/null 2>&1 || true
+    python3 - "$OUT/dialog.xml" > "$OUT/tap.txt" <<'PY' || true
+import re, sys
+try:
+    s = open(sys.argv[1], encoding="utf-8", errors="ignore").read()
+except Exception:
+    sys.exit(0)
+labels = ("NOT NOW", "GOT IT", "知道了", "暂不", "跳过", "ALLOW", "GRANT", "OK", "确定")
+found = []
+for m in re.finditer(r'<node[^>]*>', s):
+    tag = m.group(0)
+    t = re.search(r'text="([^"]*)"', tag)
+    b = re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', tag)
+    if t and b:
+        v = t.group(1).strip()
+        if v in labels:
+            x1, y1, x2, y2 = map(int, b.groups())
+            found.append((labels.index(v), (x1 + x2) // 2, (y1 + y2) // 2))
+if found:
+    found.sort()
+    print(found[0][1], found[0][2])
+PY
+    if [ -s "$OUT/tap.txt" ]; then
+      read -r TX TY < "$OUT/tap.txt"
+      adb shell input tap "$TX" "$TY" || true
+      sleep 2
+    else
+      break
+    fi
+  done
+}
+
+dismiss_dialogs
 capture "home"
 
-# Open drawer from the search-bar menu button.
+# Open drawer from the search-bar menu button, falling back to an edge swipe.
 read -r TX TY < <(tap_from_dump "$OUT/home.xml" rid "search_menu") || true
 if [ -n "${TX:-}" ]; then
   tap_at "$TX" "$TY"; sleep 2
+else
+  adb shell input swipe 4 900 700 900 280 || true
+  sleep 2
 fi
 capture "drawer"
 
@@ -134,20 +174,32 @@ if [ -n "${TX:-}" ]; then tap_at "$TX" "$TY"; else tap_at 131 389; fi
 sleep 2
 capture "avatar-confirm"
 read -r TX TY < <(tap_from_dump "$OUT/avatar-confirm.xml" rid "button1") || true
+if [ -z "${TX:-}" ]; then
+  read -r TX TY < <(tap_from_dump "$OUT/avatar-confirm.xml" text "Yes") || true
+fi
+if [ -z "${TX:-}" ]; then
+  read -r TX TY < <(tap_from_dump "$OUT/avatar-confirm.xml" text "是") || true
+fi
 if [ -n "${TX:-}" ]; then tap_at "$TX" "$TY"; sleep 2; fi
 capture "avatar-popup"
 adb shell input keyevent KEYCODE_BACK || true
 sleep 1
 
-# Open settings from the drawer; if it closed with back, reopen drawer first.
-read -r TX TY < <(tap_from_dump "$OUT/drawer.xml" text "设置") || true
-if [ -n "${TX:-}" ]; then
-  tap_at "$TX" "$TY"; sleep 2
-else
-  read -r TX TY < <(tap_from_dump "$OUT/home.xml" rid "search_menu") || true
-  [ -n "${TX:-}" ] && tap_at "$TX" "$TY" && sleep 2
-  read -r TX TY < <(tap_from_dump "$OUT/drawer.xml" text "设置") || true
-  [ -n "${TX:-}" ] && tap_at "$TX" "$TY" && sleep 2
+# Open settings from the drawer; if it closed with back, reopen the drawer first.
+tap_settings() {
+  local f="$1"
+  read -r TX TY < <(tap_from_dump "$f" text "设置") || true
+  if [ -z "${TX:-}" ]; then
+    read -r TX TY < <(tap_from_dump "$f" text "Settings") || true
+  fi
+  if [ -n "${TX:-}" ]; then tap_at "$TX" "$TY"; sleep 2; return 0; fi
+  return 1
+}
+if ! tap_settings "$OUT/drawer.xml"; then
+  adb shell input swipe 4 900 700 900 280 || true
+  sleep 2
+  capture "drawer2"
+  tap_settings "$OUT/drawer2.xml" || true
 fi
 capture "settings"
 read -r TX TY < <(tap_from_dump "$OUT/settings.xml" text "EH") || true
