@@ -111,6 +111,10 @@ if mode.startswith("text="):
         if pick: break
 elif mode.startswith("rid="):
     pick = next((n for n in nodes if n["rid"].endswith(mode[4:])), None)
+elif mode == "card_title":
+    cands = [n for n in nodes if n["rid"].endswith(":id/title") and n["y1"] > sh * 0.28
+             and n["text"].strip() and n["x2"] > n["x1"] and n["y2"] > n["y1"]]
+    pick = min(cands, key=lambda n: n["y1"], default=None)
 elif mode == "avatar":
     cands = [n for n in nodes if n["click"]
              and n["x1"] >= 0 and n["x2"] < sw * 0.55
@@ -227,6 +231,19 @@ capture "splash"
 adb shell settings put global animator_duration_scale "${OLD_SCALE:-0}" || true
 adb shell input keyevent KEYCODE_HOME || true
 sleep 1
+
+# Detail page + top lists (probe 1013).
+adb shell am start -n ehviewer.pro.max/com.hippo.ehviewer.ui.MainActivity >/dev/null 2>&1 || true
+sleep 7
+dump_ui "$OUT/home_detail.xml"
+if tap_mode "$OUT/home_detail.xml" "card_title"; then note "detail tapped"; sleep 6; capture "detail"; else note "detail tap failed"; fi
+adb shell input keyevent KEYCODE_BACK || true
+sleep 2
+dump_ui "$OUT/home_after_detail.xml"
+if ! tap_mode "$OUT/home_after_detail.xml" "rid=search_menu"; then adb shell input swipe 60 1200 760 1200 300 || true; fi
+sleep 2
+dump_ui "$OUT/drawer_toplist.xml"
+if tap_mode "$OUT/drawer_toplist.xml" "text=Top Lists|排行榜"; then sleep 7; capture "toplist"; else note "toplist tap failed"; fi
 
 DENSITY_DPI="$(adb shell wm density | tr -dc '0-9')"
 DENSITY_DPI="${DENSITY_DPI:-420}"

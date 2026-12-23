@@ -12,7 +12,7 @@ import sys
 
 OUT = "ui-probe/out"
 CHUNK = 3600
-MAX_CHUNKS = 6
+MAX_CHUNKS = 5
 
 
 def main(names):

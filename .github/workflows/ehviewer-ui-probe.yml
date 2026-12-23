@@ -183,6 +183,16 @@ jobs:
         shell: bash
         run: python3 .github/scripts/emit-ui-shot.py splash
 
+      - name: Emit UI screenshot annotations (detail)
+        if: always()
+        shell: bash
+        run: python3 .github/scripts/emit-ui-shot.py detail
+
+      - name: Emit UI screenshot annotations (top list)
+        if: always()
+        shell: bash
+        run: python3 .github/scripts/emit-ui-shot.py toplist
+
       - name: Upload screenshots, UI dumps and audit report
         if: always()
         uses: actions/upload-artifact@v4
