@@ -213,7 +213,7 @@ capture "settings"
 if has_text "$OUT/settings.xml" "Advanced" || has_text "$OUT/settings.xml" "高级" || has_text "$OUT/settings.xml" "About" || has_text "$OUT/settings.xml" "更新与支持"; then note "settings ok"; else note "settings check failed"; fi
 if tap_mode "$OUT/settings.xml" "text=EH"; then sleep 2; capture "settings-eh"; fi
 
-# Launcher icon check.
+# Launcher icon check (probe 1012).
 adb shell input keyevent KEYCODE_HOME || true
 sleep 2
 capture "launcher"
