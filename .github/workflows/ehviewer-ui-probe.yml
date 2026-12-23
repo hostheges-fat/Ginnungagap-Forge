@@ -129,13 +129,17 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import os, traceback
+          import os, re, traceback
           out='ui-probe/out'
           try:
               from PIL import Image
               print('::notice title=ui-debug::cwd=%s out=%s pil=ok' % (os.getcwd(), sorted(os.listdir(out))[:30]))
           except Exception as e:
               print('::notice title=ui-debug::cwd=%s out=%s pil_err=%r' % (os.getcwd(), sorted(os.listdir(out))[:30] if os.path.isdir(out) else 'MISSING', e))
+          lc=os.path.join('ui-probe','out','logcat.txt')
+          if os.path.exists(lc):
+              lines=[ln.strip() for ln in open(lc,encoding='utf-8',errors='ignore') if re.search(r'FATAL EXCEPTION|AndroidRuntime|Caused by:|ClassCastException|Exception', ln)]
+              if lines: print('::notice title=ui-crash::'+(' || '.join(lines[:10]))[:350])
           PY
           python3 - <<'PY'
           import base64, io, os, re, sys, traceback

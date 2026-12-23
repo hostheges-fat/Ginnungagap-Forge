@@ -185,18 +185,17 @@ adb shell input keyevent KEYCODE_BACK || true
 sleep 1
 
 # Settings screen.
+adb shell input keyevent KEYCODE_BACK || true
+sleep 1
 dump_ui "$OUT/after_popup.xml"
 if ! has_text "$OUT/after_popup.xml" "Settings" && ! has_text "$OUT/after_popup.xml" "设置"; then
   adb shell input swipe 4 1200 760 1200 300 || true
   sleep 2
-  dump_ui "$OUT/drawer_probe.xml"
+  dump_ui "$OUT/after_popup.xml"
 fi
-if tap_mode "$OUT/drawer_probe.xml" "text=Settings|设置"; then note "settings tapped"; sleep 2
-elif tap_mode "$OUT/after_popup.xml" "text=Settings|设置"; then note "settings tapped2"; sleep 2
-elif tap_mode "$OUT/drawer.xml" "text=Settings|设置"; then note "settings tapped3"; sleep 2
-else note "settings tap failed"; fi
+if tap_mode "$OUT/after_popup.xml" "text=Settings|设置"; then note "settings tapped"; sleep 2; else note "settings tap failed"; fi
 capture "settings"
-if has_text "$OUT/settings.xml" "Settings"; then note "settings ok"; fi
+if has_text "$OUT/settings.xml" "Settings"; then note "settings ok"; else note "settings check failed"; fi
 if tap_mode "$OUT/settings.xml" "text=EH"; then sleep 2; capture "settings-eh"; fi
 adb shell input keyevent KEYCODE_BACK || true
 sleep 1
