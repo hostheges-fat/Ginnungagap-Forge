@@ -66,8 +66,8 @@ jobs:
           test -s source/gradlew
           test -s source/app/build.gradle
           grep -Fq 'applicationId "ehviewer.pro.max"' source/app/build.gradle
-          grep -Fq 'versionCode 1005' source/app/build.gradle
-          grep -Fq 'versionName "2026.12.24.00.44"' source/app/build.gradle
+          grep -Fq 'versionCode 1006' source/app/build.gradle
+          grep -Fq 'versionName "2026.12.24.01.04"' source/app/build.gradle
           echo "Verified source commit: $ACTUAL_SHA"
 
       - name: Set up JDK 21
@@ -166,8 +166,8 @@ jobs:
           BADGING="$("$AAPT" dump badging "$APK")"
           printf '%s\n' "$BADGING" | head -n 1
           printf '%s\n' "$BADGING" | grep -F "package: name='ehviewer.pro.max'"
-          printf '%s\n' "$BADGING" | grep -F "versionCode='1005'"
-          printf '%s\n' "$BADGING" | grep -F "versionName='2026.12.24.00.44'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='1006'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='2026.12.24.01.04'"
           if printf '%s\n' "$BADGING" | grep -q '^application-debuggable$'; then
             echo "Release APK is marked debuggable." >&2
             exit 1
@@ -198,8 +198,8 @@ jobs:
             echo "source_repository=hostheges-fat/Ehviewer_ProMax"
             echo "source_sha=$SOURCE_SHA"
             echo "application_id=ehviewer.pro.max"
-            echo "version_name=2026.12.24.00.44"
-            echo "version_code=1005"
+            echo "version_name=2026.12.24.01.04"
+            echo "version_code=1006"
             echo "workflow_run_id=$GITHUB_RUN_ID"
             echo "workflow_run_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "stable_signing=VERIFIED_EXPECTED_CERTIFICATE"
@@ -209,7 +209,7 @@ jobs:
             echo "## Ehviewer signed Release"
             echo "- Source SHA: \`$SOURCE_SHA\`"
             echo "- Package: \`ehviewer.pro.max\`"
-            echo "- Version: \`2026.12.24.00.06 (1005)\`"
+            echo "- Version: \`2026.12.24.01.04 (1006)\`"
             echo "- Signing certificate: verified against the owner's pinned fingerprint"
             echo "- APK SHA-256: \`$APK_SHA256\`"
           } >> "$GITHUB_STEP_SUMMARY"
