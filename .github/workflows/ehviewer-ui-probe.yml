@@ -1,0 +1,107 @@
+name: Ehviewer UI probe
+run-name: Ehviewer UI probe ${{ github.event.workflow_run.head_sha || inputs.run_id || github.sha }}
+
+on:
+  workflow_run:
+    workflows: ["Ehviewer Pro Max signed Release"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Optional Ehviewer release run id (defaults to latest successful run)
+        required: false
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: ehviewer-ui-probe-${{ github.event.workflow_run.id || inputs.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui-probe:
+    name: Emulator screenshot and layout audit (diagnostic only)
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout public runner configuration
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Download the verified Release APK artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_RUN_ID: ${{ inputs.run_id }}
+          EVENT_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          RUN_ID="${INPUT_RUN_ID:-${EVENT_RUN_ID:-}}"
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow=ehviewer-release.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          fi
+          test -n "$RUN_ID"
+          ARTIFACT="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[0].name')"
+          mkdir -p ui-probe/apk
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -n "$ARTIFACT" -D ui-probe/apk
+          APK="$(find ui-probe/apk -name '*.apk' -print -quit)"
+          test -s "$APK"
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          echo "SOURCE_RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+          echo "Downloaded $ARTIFACT from run $RUN_ID"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+
+      - name: Install Android 17 platform, Build Tools and Google APIs x86_64 image
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +o pipefail
+          yes | sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "system-images;android-37.0;google_apis;x86_64" "emulator"
+
+      - name: Enable KVM or configure Android Emulator TCG fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          fi
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo "KVM is available to the runner."
+          else
+            echo "KVM is unavailable; enabling the Android Emulator TCG fallback."
+            echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
+          fi
+
+      - name: Capture screenshots and audit on-screen layout
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: "37.0"
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disk-size: 8G
+          emulator-boot-timeout: 900
+          disable-animations: true
+          enable-hw-keyboard: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/scripts/run-ehviewer-ui-probe.sh
+
+      - name: Upload screenshots, UI dumps and audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ehviewer-UI-Probe-${{ env.SOURCE_RUN_ID || github.run_id }}
+          path: ui-probe/out/**
+          if-no-files-found: warn
+          retention-days: 3
