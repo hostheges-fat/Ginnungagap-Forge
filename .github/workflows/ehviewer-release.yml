@@ -91,7 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           set +o pipefail
-          yes | sdkmanager "platforms;android-37" "build-tools;37.0.0"
+          yes | sdkmanager --channel=3 "platforms;android-37" "build-tools;37.0.0"
 
       - name: Prepare the owner's fixed signing identity
         shell: bash
