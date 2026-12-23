@@ -146,8 +146,8 @@ jobs:
           BADGING="$("$AAPT" dump badging "$APK")"
           printf '%s\n' "$BADGING" | head -n 1
           printf '%s\n' "$BADGING" | grep -F "package: name='ehviewer.pro.max'"
-          printf '%s\n' "$BADGING" | grep -F "versionCode='112'"
-          printf '%s\n' "$BADGING" | grep -F "versionName='2026.12.22.3.00'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='113'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='2026.12.23.10.00'"
           if printf '%s\n' "$BADGING" | grep -q '^application-debuggable$'; then
             echo "Release APK is marked debuggable." >&2
             exit 1
