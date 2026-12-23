@@ -16,6 +16,32 @@ adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 0 || true
 adb shell input keyevent 82 || true
 
+# If Android 17 shows the screen-record consent prompt on first capture, accept it.
+adb exec-out screencap -p > /tmp/warmup.png 2>/dev/null || true
+sleep 1
+adb shell uiautomator dump /sdcard/warmup_ui.xml >/dev/null 2>&1 || true
+adb pull /sdcard/warmup_ui.xml /tmp/warmup_ui.xml >/dev/null 2>&1 || true
+python3 - /tmp/warmup_ui.xml > /tmp/warmup_tap.txt <<'PY' || true
+import re, sys
+try:
+    s = open(sys.argv[1], encoding="utf-8", errors="ignore").read()
+except Exception:
+    sys.exit(0)
+for m in re.finditer(r'<node[^>]*>', s):
+    tag = m.group(0)
+    t = re.search(r'text="([^"]*)"', tag)
+    b = re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', tag)
+    if t and b and t.group(1).strip().upper() in ("START", "ALLOW", "CONTINUE", "允许", "开始", "继续"):
+        x1, y1, x2, y2 = map(int, b.groups())
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+PY
+if [ -s /tmp/warmup_tap.txt ]; then
+  read -r WX WY < /tmp/warmup_tap.txt
+  adb shell input tap "$WX" "$WY" || true
+  sleep 2
+fi
+
 echo "Installing $APK_PATH"
 adb install -r "$APK_PATH" > "$OUT/install.log" 2>&1 || { cat "$OUT/install.log"; exit 1; }
 
@@ -196,48 +222,6 @@ for path in sorted(glob.glob(os.path.join(out, "*.xml"))):
     for sm in small[:8]:
         print(f"- small_touch: `{(sm['text'] or sm['rid'] or sm['cls'])[:48]}` {(sm['x2']-sm['x1'])/scale:.1f}x{(sm['y2']-sm['y1'])/scale:.1f}dp")
 print(f"\nTOTAL overlaps={total_overlaps} clipped={total_clips} small_touch={total_small} (density={dpi}dpi)")
-PY
-
-# Emit compact screenshots + visible text as check-run annotations (max 4096 chars each).
-python3 - "$OUT" <<'PY' || true
-import base64, io, os, re, sys
-out = sys.argv[1]
-try:
-    from PIL import Image
-except Exception as e:
-    print("PIL unavailable:", e)
-    sys.exit(0)
-for name in ["home", "drawer", "avatar-popup", "settings"]:
-    png = os.path.join(out, name + ".png")
-    if not os.path.exists(png):
-        continue
-    labels = []
-    xmlp = os.path.join(out, name + ".xml")
-    if os.path.exists(xmlp):
-        s = open(xmlp, encoding="utf-8", errors="ignore").read()
-        for m in re.finditer(r'text="([^"]*)"', s):
-            v = m.group(1).strip()
-            if v and v not in labels:
-                labels.append(v)
-    im = Image.open(png).convert("RGB")
-    w = 120
-    im = im.resize((w, max(1, int(im.height * w / im.width))))
-    b64 = ""
-    for quality in (30, 22, 15, 10, 6):
-        buf = io.BytesIO()
-        im.save(buf, "JPEG", quality=quality, optimize=True)
-        b64 = base64.b64encode(buf.getvalue()).decode()
-        if len(b64) <= 3350:
-            break
-    text = " | ".join(labels[:22])[:360]
-    chunks = [b64[i:i+3350] for i in range(0, len(b64), 3350)] or [""]
-    for idx, chunk in enumerate(chunks):
-        msg = "b64:" + chunk
-        if idx == len(chunks) - 1 and text:
-            room = 3980 - len(msg) - 6
-            if room > 0:
-                msg += "\ntext:" + text[:room]
-        print(f"::notice title=ui-shot-{name}-{idx+1}of{len(chunks)}::{msg}")
 PY
 
 adb logcat -d -t 4000 > "$OUT/logcat.txt" 2>&1 || true
