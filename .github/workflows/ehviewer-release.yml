@@ -178,7 +178,7 @@ jobs:
             echo "source_repository=hostheges-fat/Ehviewer_ProMax"
             echo "source_sha=$SOURCE_SHA"
             echo "application_id=ehviewer.pro.max"
-            echo "version_name=2026.12.22.3.00"
+            echo "version_name=2026.12.23.10.00"
             echo "version_code=113"
             echo "workflow_run_id=$GITHUB_RUN_ID"
             echo "workflow_run_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
