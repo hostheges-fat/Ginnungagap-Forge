@@ -66,8 +66,8 @@ jobs:
           test -s source/gradlew
           test -s source/app/build.gradle
           grep -Fq 'applicationId "ehviewer.pro.max"' source/app/build.gradle
-          grep -Fq 'versionCode 114' source/app/build.gradle
-          grep -Fq 'versionName "2026.12.23.13.00"' source/app/build.gradle
+          grep -Fq 'versionCode 115' source/app/build.gradle
+          grep -Fq 'versionName "2026.12.23.19.00"' source/app/build.gradle
           echo "Verified source commit: $ACTUAL_SHA"
 
       - name: Set up JDK 21
@@ -153,8 +153,8 @@ jobs:
           BADGING="$("$AAPT" dump badging "$APK")"
           printf '%s\n' "$BADGING" | head -n 1
           printf '%s\n' "$BADGING" | grep -F "package: name='ehviewer.pro.max'"
-          printf '%s\n' "$BADGING" | grep -F "versionCode='114'"
-          printf '%s\n' "$BADGING" | grep -F "versionName='2026.12.23.13.00'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='115'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='2026.12.23.19.00'"
           if printf '%s\n' "$BADGING" | grep -q '^application-debuggable$'; then
             echo "Release APK is marked debuggable." >&2
             exit 1
@@ -185,8 +185,8 @@ jobs:
             echo "source_repository=hostheges-fat/Ehviewer_ProMax"
             echo "source_sha=$SOURCE_SHA"
             echo "application_id=ehviewer.pro.max"
-            echo "version_name=2026.12.23.13.00"
-            echo "version_code=114"
+            echo "version_name=2026.12.23.19.00"
+            echo "version_code=115"
             echo "workflow_run_id=$GITHUB_RUN_ID"
             echo "workflow_run_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "stable_signing=VERIFIED_EXPECTED_CERTIFICATE"
@@ -196,7 +196,7 @@ jobs:
             echo "## Ehviewer signed Release"
             echo "- Source SHA: \`$SOURCE_SHA\`"
             echo "- Package: \`ehviewer.pro.max\`"
-            echo "- Version: \`2026.12.23.13.00 (114)\`"
+            echo "- Version: \`2026.12.23.19.00 (115)\`"
             echo "- Signing certificate: verified against the owner's pinned fingerprint"
             echo "- APK SHA-256: \`$APK_SHA256\`"
           } >> "$GITHUB_STEP_SUMMARY"
