@@ -198,7 +198,7 @@ for path in sorted(glob.glob(os.path.join(out, "*.xml"))):
 print(f"\nTOTAL overlaps={total_overlaps} clipped={total_clips} small_touch={total_small} (density={dpi}dpi)")
 PY
 
-# Emit compact screenshots + visible text as check-run annotations (readable via API).
+# Emit compact screenshots + visible text as check-run annotations (max 4096 chars each).
 python3 - "$OUT" <<'PY' || true
 import base64, io, os, re, sys
 out = sys.argv[1]
@@ -207,7 +207,7 @@ try:
 except Exception as e:
     print("PIL unavailable:", e)
     sys.exit(0)
-for name in ["home", "drawer", "avatar-confirm", "avatar-popup", "settings", "settings-eh"]:
+for name in ["home", "drawer", "avatar-popup", "settings"]:
     png = os.path.join(out, name + ".png")
     if not os.path.exists(png):
         continue
@@ -220,18 +220,24 @@ for name in ["home", "drawer", "avatar-confirm", "avatar-popup", "settings", "se
             if v and v not in labels:
                 labels.append(v)
     im = Image.open(png).convert("RGB")
-    w = 300
+    w = 120
     im = im.resize((w, max(1, int(im.height * w / im.width))))
-    data = b""
-    for quality in (45, 35, 25, 15):
+    b64 = ""
+    for quality in (30, 22, 15, 10, 6):
         buf = io.BytesIO()
         im.save(buf, "JPEG", quality=quality, optimize=True)
-        data = buf.getvalue()
-        if len(base64.b64encode(data)) <= 52000:
+        b64 = base64.b64encode(buf.getvalue()).decode()
+        if len(b64) <= 3350:
             break
-    b64 = base64.b64encode(data).decode()
-    text = " | ".join(labels[:26])[:600]
-    print(f"::notice title=ui-shot-{name}::b64:{b64}\ntext:{text}")
+    text = " | ".join(labels[:22])[:360]
+    chunks = [b64[i:i+3350] for i in range(0, len(b64), 3350)] or [""]
+    for idx, chunk in enumerate(chunks):
+        msg = "b64:" + chunk
+        if idx == len(chunks) - 1 and text:
+            room = 3980 - len(msg) - 6
+            if room > 0:
+                msg += "\ntext:" + text[:room]
+        print(f"::notice title=ui-shot-{name}-{idx+1}of{len(chunks)}::{msg}")
 PY
 
 adb logcat -d -t 4000 > "$OUT/logcat.txt" 2>&1 || true
