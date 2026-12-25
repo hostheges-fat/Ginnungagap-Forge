@@ -19,11 +19,22 @@ object Icons {
         }
         return d / (24 * 24 * 3) < 8
     }
+    // 四个格子合并成一个去重列表
+    fun all(c: Context): List<File> {
+        val kept = mutableListOf<Pair<File, Bitmap>>()
+        for (f in (0..3).flatMap { files(c, it) }) {
+            val b = load(f)
+            if (kept.none { same(it.second, b) }) kept.add(f to b)
+        }
+        return kept.map { it.first }
+    }
+    fun interval(c: Context) = c.getSharedPreferences("s", 0).getFloat("ms", 0f)
+    fun setInterval(c: Context, v: Float) = c.getSharedPreferences("s", 0).edit().putFloat("ms", v).apply()
     fun selected(c: Context): Set<String> =
         c.getSharedPreferences("s", 0).getStringSet("sel", emptySet())!!.toSet()
     fun toggle(c: Context, key: String) {
         val s = selected(c).toMutableSet()
-        if (!s.remove(key)) s.add(key)
+        if (!s.remove(key) && s.size < 4) s.add(key)
         c.getSharedPreferences("s", 0).edit().putStringSet("sel", s).apply()
     }
 }
