@@ -1,0 +1,15 @@
+ci-binaries/app__src__main__assets__rulesets__adblock.srs.b64.part0 ci-binaries/app__src__main__assets__rulesets__adblock.srs.b64.part1 ci-binaries/app__src__main__assets__rulesets__adblock.srs.b64.part2 ci-binaries/app__src__main__assets__rulesets__adblock.srs.b64.part3 ci-binaries/app__src__main__assets__rulesets__adblock.srs.b64.part4 ci-binaries/app__src__main__assets__rulesets__adblock.srs.b64.part5 ci-binaries/app__src__main__assets__rulesets__adblock.srs.b64.part6 ci-binaries/app__src__main__assets__rulesets__adblock.srs.b64.part7 > app/src/main/assets/rulesets/adblock.srs
+ci-binaries/app__src__main__assets__rulesets__geoip-cn.srs.b64 app/src/main/assets/rulesets/geoip-cn.srs
+ci-binaries/app__src__main__assets__rulesets__geosite-category-ads-all.srs.b64 app/src/main/assets/rulesets/geosite-category-ads-all.srs
+ci-binaries/app__src__main__assets__rulesets__geosite-cn.srs.b64 app/src/main/assets/rulesets/geosite-cn.srs
+ci-binaries/app__src__main__res__mipmap-hdpi__ic_launcher.png.b64 app/src/main/res/mipmap-hdpi/ic_launcher.png
+ci-binaries/app__src__main__res__mipmap-hdpi__ic_launcher_round.png.b64 app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+ci-binaries/app__src__main__res__mipmap-mdpi__ic_launcher.png.b64 app/src/main/res/mipmap-mdpi/ic_launcher.png
+ci-binaries/app__src__main__res__mipmap-mdpi__ic_launcher_round.png.b64 app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+ci-binaries/app__src__main__res__mipmap-xhdpi__ic_launcher.png.b64 app/src/main/res/mipmap-xhdpi/ic_launcher.png
+ci-binaries/app__src__main__res__mipmap-xhdpi__ic_launcher_round.png.b64 app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+ci-binaries/app__src__main__res__mipmap-xxhdpi__ic_launcher.png.b64 app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+ci-binaries/app__src__main__res__mipmap-xxhdpi__ic_launcher_round.png.b64 app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+ci-binaries/app__src__main__res__mipmap-xxxhdpi__ic_launcher.png.b64 app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+ci-binaries/app__src__main__res__mipmap-xxxhdpi__ic_launcher_foreground.png.b64 app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+ci-binaries/app__src__main__res__mipmap-xxxhdpi__ic_launcher_round.png.b64 app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
