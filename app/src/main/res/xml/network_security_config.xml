@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 明文 HTTP 只放行常见路由器网关与本机，其余一律禁明文。
+     路由器请求走裸 socket 直连已确认网关（见 RouterHttp，
+     网关地址任意、列不全，所以不走受此表管辖的 HttpURLConnection）；
+     此表是给其余平台 HTTP 栈的系统层兜底。 -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.0.1</domain>
+        <domain includeSubdomains="false">192.168.1.1</domain>
+        <domain includeSubdomains="false">192.168.2.1</domain>
+        <domain includeSubdomains="false">192.168.3.1</domain>
+        <domain includeSubdomains="false">192.168.5.1</domain>
+        <domain includeSubdomains="false">192.168.8.1</domain>
+        <domain includeSubdomains="false">192.168.10.1</domain>
+        <domain includeSubdomains="false">192.168.31.1</domain>
+        <domain includeSubdomains="false">192.168.50.1</domain>
+        <domain includeSubdomains="false">192.168.100.1</domain>
+        <domain includeSubdomains="false">192.168.254.1</domain>
+        <domain includeSubdomains="false">192.168.1.254</domain>
+        <domain includeSubdomains="false">10.0.0.1</domain>
+        <domain includeSubdomains="false">10.0.0.138</domain>
+        <domain includeSubdomains="false">172.16.0.1</domain>
+        <domain includeSubdomains="false">172.16.1.1</domain>
+        <domain includeSubdomains="false">zte.home</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

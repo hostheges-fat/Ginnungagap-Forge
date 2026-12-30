@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AnyFREE：WLAN</string>
+    <string name="splash_skip_label">AnyFREE · 跳过开屏广告</string>
+    <string name="splash_skip_description">仅在微博、知乎、哔哩哔哩、酷安、网易云音乐、爱奇艺、优酷、高德地图、百度地图、京东、淘宝、拼多多和 WPS 的指定窗口查找可见的跳过广告按钮，并代你点击。需要读取这些窗口的界面元素，不截图、不保存或上传界面内容。关闭广告拦截后停止操作，可在此处撤销授权。</string>
+    <string name="splash_skip_apps" translatable="false">com.sina.weibo,com.zhihu.android,tv.danmaku.bili,com.coolapk.market,com.netease.cloudmusic,com.qiyi.video,com.youku.phone,com.autonavi.minimap,com.baidu.BaiduMap,com.jingdong.app.mall,com.taobao.taobao,com.xunmeng.pinduoduo,cn.wps.moffice_eng</string>
+</resources>

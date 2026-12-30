@@ -1,0 +1,301 @@
+! AnyFREE 内地平台拦截规则（2026-12-27 一一核对版）
+! 来源核对：AdGuard Chinese Filter、EasyList China、CJX Annoyance、乘风、
+! anti-AD、AWAvenue 秋风、rssvcn Ads-Dns、酷安开屏插件（Thelongdarkorg）。
+! 只收现代 App 广告/追踪域名与明确广告路径；老网页规则、图源、支付不收。
+! 域名规则同时进 DNS 拦截层（证书固定的 App 也生效）；带路径的只进 HTTPS 过滤。
+! @@ 例外 = 支付/图源/正常媒体永不拦，优先级按具体程度算（路径规则比整域例外更具体）。
+
+! ===== 淘宝/天猫（阿里妈妈）=====
+||tanx.com^
+||alimama.com^
+||mmstat.com^
+||adashx.ut.taobao.com^
+||adash-c.ut.taobao.com^
+||tbskip.taobao.com^
+||click.taobao.com^
+||simaba.m.taobao.com^
+||taobao.com/ad/
+||taobao.com/go/
+||taobao.com/js/smartbanner/
+||tmall.com/ad/
+
+! ===== 支付宝（只拦日志/营销，支付全放行）=====
+||collect.alipay.com^
+||alipaylog.com^
+||i.alipayobjects.com/i/ecmng/
+
+! ===== 微信（朋友圈/小程序广告走优量汇；正常媒体放行）=====
+||gdt.qq.com^
+||ad.qq.com^
+||wxsnsad.tc.qq.com^
+||beacon.qq.com^
+||omgmta.qq.com^
+||tajs.qq.com^
+
+! ===== 京东 =====
+||ads.jd.com^
+||bdsp-x.jd.com^
+||dsp-x.jd.com^
+||jzt.jd.com^
+||du.jd.com^
+||c-nfa.jd.com^
+||firevent.jd.com^
+||popup3.jd.com^
+||jd.com/ddimg/
+||jd.com/bottom/cps
+
+! ===== 抖音/字节（巨量引擎）=====
+||oceanengine.com^
+||ad.toutiao.com^
+||analytics.oceanengine.com^
+||douyin.com/aweme/v1/web/solution/resource/list/
+||www.toutiao.com/api/web_ads/
+
+! ===== 穿山甲/Pangle/GroMore（聚合池必须全断，只拦主域会回落备用域）=====
+||pangolin-sdk-toutiao.com^
+||pangolin-sdk-toutiao1.com^
+||pangolin-sdk-toutiao2.com^
+||pangolin-sdk-toutiao3.com^
+||pangolin-sdk-toutiao4.com^
+||pangolin-sdk-toutiao5.com^
+||pangolin-sdk-toutiao-b.com^
+||pangolin-dsp-toutiao.com^
+||pangolin-dsp-toutiao-b.com^
+||pglstatp-toutiao.com^
+||pglstatp-toutiao-b.com^
+||pglstatp-sdk-toutiao.com^
+||panplayable-toutiao.com^
+||panplayable-toutiao-b.com^
+||pangle.io^
+
+! ===== 快手/快手联盟 =====
+||open.e.kuaishou.com^
+||ad.kuaishou.com^
+||e.kuaishou.com^
+||kuaishouzt.com^
+||kwaiad.com^
+||adkwai.com^
+||adukwai.com^
+||kskwai.com^
+||gdfp.gifshow.com^
+||ad.partner.gifshow.com^
+
+! ===== B站 =====
+||cm.bilibili.com^
+||data.bilibili.com/log/
+||api.bilibili.com/x/ad/
+||hdslb.com/bfs/ad/
+||bilibili.com/html/ads-index.js
+
+! ===== 微博/新浪 =====
+||ad.weibo.com^
+||adstrategy.biz.weibo.com^
+||kadmimage.biz.weibo.com^
+||tui.weibo.com^
+||alitui.weibo.com.cn^
+||wax.weibo.com.cn^
+||zymo.mps.weibo.com^
+||sax.sina.com.cn^
+||saxd.sina.com.cn^
+||saxs.sina.cn^
+||sax.mobile.sina.cn^
+||mixers.sina.cn^
+||dd.sina.com.cn^
+||add.sina.com.cn^
+
+! ===== 百度（推广/移动广告联盟）=====
+||cpro.baidu.com^
+||pos.baidu.com^
+||als.baidu.com^
+||dup.baidustatic.com^
+||mobads.baidu.com^
+||afd.baidu.com^
+||api.mobojoy.baidu.com^
+||aden.baidu.com^
+||ad.player.baidu.com^
+||ecma.bdimg.com^
+||ecmb.bdimg.com^
+||ecmc.bdimg.com^
+||ms.bdimg.com^
+||pups.bdimg.com^
+||su.bdimg.com^
+
+! ===== 腾讯（优量汇/GDT 全家）=====
+||sdk.e.qq.com^
+||sdkreport.e.qq.com^
+||gdtimg.com^
+||ugdtimg.com^
+||pgdt.gtimg.cn^
+||pgdt.gtimg.com^
+||qzs.gdtimg.com^
+||adsmind.gdtimg.com^
+||tetrack.qq.com^
+||stat.tpns.tencent.com^
+
+! ===== 阿里（友盟/UC/神马）=====
+||ads.umeng.com^
+||ulogs.umeng.com^
+||ulogs.umengcloud.com^
+||errlog.umeng.com^
+||alog.umeng.com^
+||huichuan.sm.cn^
+||unet.ucweb.com^
+||yixiu-abtest.alicdn.com^
+
+! ===== 拼多多（开屏在自家 API 路径，图源放行）=====
+||adim.pinduoduo.com^
+||dspsdk.pinduoduo.com^
+||t-dsp.pinduoduo.com^
+||cmta.yangkeduo.com^
+||ta.yangkeduo.com^
+||video-dsp.pddpic.com^
+||api.pinduoduo.com/api/cappuccino/splash
+||api.yangkeduo.com/api/cappuccino/splash
+||images.pinduoduo.com/marketing_api
+
+! ===== X（广告与信息流同域，域名层只能拦广告/追踪子域，推广帖拦不掉）=====
+||ads-api.twitter.com^
+||ads-api.x.com^
+||syndication.twitter.com^
+||syndication-o.twitter.com^
+||scribe.twitter.com^
+||analytics.twitter.com^
+||ads.twitter.com^
+
+! ===== 酷安（自家无广告域，开屏是穿山甲+优量汇+快手联盟聚合池，见上三节）=====
+! 信息流推广卡在 api.coolapk.com 自家接口里，域名层拦不掉，需 HTTPS 路径过滤/改响应。
+
+! ===== 易校园（15+ 家广告 SDK 聚合，靠下面聚合 SDK 全家桶断）=====
+! 自家业务域不拦（刷卡/充值/付款码在里面）；开屏/插播/Banner 全是第三方 SDK。
+
+! ===== 聚合广告 SDK 全家桶（酷安/易校园/各家地图共用）=====
+||sigmob.cn^
+||anythinktech.com^
+||beizi.biz^
+||adn-plus.com.cn^
+||hubcloud.com.cn^
+||ads.heytapmobi.com^
+||adx.ads.oppomobile.com^
+||adreq.vivo.com.cn^
+||adxlog.vivo.com.cn^
+||dsplog.vivo.com.cn^
+||brandlog.vivo.com.cn^
+||ads-marketing-vivofs.vivo.com.cn^
+||sdk.1rtb.net^
+||a.magicacid.cn^
+||tap-dsp.iem.taptap.cn^
+||dsp-api-cn.metricslinks.com^
+
+! ===== 高德地图 =====
+||optimus-ads.amap.com^
+||amap-aos-info-nogw.amap.com^
+||adashx.ut.amap.com^
+||h-adashx.ut.amap.com^
+||v6-adashx.ut.amap.com^
+||logs.amap.com^
+||dualstack-logs.amap.com^
+
+! ===== 百度地图（开屏素材在 bdstatic 路径，整域拦会没图，只拦追踪/广告子域）=====
+||itsdata.map.baidu.com^
+||ulog.imap.baidu.com^
+||newclient.map.baidu.com^
+
+! ===== 腾讯地图（开屏是优量汇 GDT，见腾讯节；自家无独立广告域）=====
+
+! ===== HTTPDNS（App 绕过系统 DNS 自己解析，拦截/抓包全看不见）=====
+! 断掉后 SDK 按规范降级回系统 DNS，广告域名重新进拦截层。
+! 只收各家 HTTPDNS 入口域名；直连 IP 的入口在全开路由层按 IP 断
+! （core SingBoxConfig.httpDnsCidrs），直连模式只管 DNS、断不了 IP 直连。
+||httpdns.alicdn.com^
+||httpdns.aliyuncs.com^
+||httpsdns.baidu.com^
+||httpdns.baidu.com^
+||httpdns.baidubce.com^
+||httpdns.bcelive.com^
+||httpdns.bilivideo.com^
+||httpdns.c.cdnhwc2.com^
+||doh.iqiyi.com^
+||dns.jd.com^
+||httpdns.kg.qq.com^
+||httpdns.calorietech.com^
+||httpdns.meituan.com^
+||httpdnsmultiapi.meituan.com^
+||httpdnsmultiapivip.meituan.com^
+||httpdns.qcloud.com^
+||httpdns.immomo.com^
+||httpdns.yunxinfw.com^
+||httpdns.yunxindns.com^
+||httpdns.n.netease.com^
+||httpdns-sdk.n.netease.com^
+||httpdns.music.163.com^
+||httpdns.c.163.com^
+||httpdns.ocloud.oppomobile.com^
+||httpdns.push.oppomobile.com^
+||httpdns.pro^
+||httpdns.volcengineapi.com^
+||dns.weibo.cn^
+||aedns.weixin.qq.com^
+||dns.weixin.qq.com^
+||dns.weixin.qq.com.cn^
+||yuyin-httpdns.gslb.yy.com^
+
+! ===== 公共加密 DNS（浏览器/App 内置 DoH、DoT 绕过系统 DNS）=====
+! 和 HTTPDNS 同理：解析不进系统 DNS，广告域名就漏过拦截层。
+! 断掉入口域名后，自动模式的浏览器/App 按规范降级回系统 DNS；
+! 写死 IP 的入口在全开路由层按 IP+443/853 端口断
+! （core SingBoxConfig.dohCidrs），53 普通 DNS 不动。
+! 只收各家公开的 DoH/DoT 服务域名，不收官网/业务域名；
+! 用户在抓包里点放行可挖洞（IP 层写死入口仍断，见 PLAN）。
+||dns.google^
+||cloudflare-dns.com^
+||dns.cloudflare.com^
+||one.one.one.one^
+||dns.quad9.net^
+||dns10.quad9.net^
+||dns11.quad9.net^
+||dns12.quad9.net^
+||dns.adguard-dns.com^
+||family.adguard-dns.com^
+||unfiltered.adguard-dns.com^
+||dns.nextdns.io^
+||doh.opendns.com^
+||doh.cleanbrowsing.org^
+||family-filter-dns.cleanbrowsing.org^
+||adult-filter-dns.cleanbrowsing.org^
+||dns.controld.com^
+||doh.dns.sb^
+||dns.alidns.com^
+||doh.pub^
+||dot.pub^
+||doh.360.cn^
+||dns.twnic.tw^
+||use-application-dns.net^
+
+! ===== 例外：支付/图源/正常媒体永不拦 =====
+@@||mapi.alipay.com^$important
+@@||i.alipayobjects.com^$important
+@@||g.alicdn.com^$important
+@@||img.alicdn.com^$important
+@@||gw.alicdn.com^$important
+@@||baichuan-sdk.alicdn.com^$important
+@@||images.pinduoduo.com^$important
+@@||pddpic.com^$important
+@@||yximgs.com^$important
+@@||i0.hdslb.com^$important
+@@||i1.hdslb.com^$important
+@@||i2.hdslb.com^$important
+@@||s1.hdslb.com^$important
+@@||360buyimg.com^$important
+@@||sinaimg.cn^$important
+@@||qpic.cn^$important
+@@||gvideo.qpic.cn^$important
+@@||wxs.qq.com^$important
+@@||wxsnsdy.tc.qq.com^$important
+@@||res.wx.qq.com^$important
+@@||safebrowsing.urlsec.qq.com^$important
+@@||pbs.twimg.com^$important
+@@||video.twimg.com^$important
+@@||bdstatic.com^$important
+@@||map.baidu.com^$important
+@@||amap.com^$important
+@@||autonavi.com^$important

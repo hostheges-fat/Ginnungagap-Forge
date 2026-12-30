@@ -1,0 +1,6 @@
+<resources>
+    <style name="Launch" parent="Theme.AnyFREE">
+        <item name="android:windowSplashScreenBackground">@color/surface</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_icon</item>
+    </style>
+</resources>
